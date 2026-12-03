@@ -84,6 +84,27 @@
       ],
       "version": "1.0.1"
     },
+    "sourcecmd/nixie": {
+      "apps": [
+        "loop",
+        "hearth"
+      ],
+      "display_name": "Nixie",
+      "files": {
+        "blueprint.yaml": "6fc1753a719d2b4abf22fad73be8fd922850a06ab0687688904044d02cb2f954"
+      },
+      "format": 2,
+      "kind": "agent",
+      "min_keep_version": "0.1.39",
+      "summary": "Looks after your Nixplay frames and your family's. Ask in a chat to send a photo to Grandma's frame, put the holiday photos on the kitchen frame, or see what's showing, and Nixie does it once you approve.",
+      "tags": [
+        "photos",
+        "frames",
+        "nixplay",
+        "family"
+      ],
+      "version": "1.1.0"
+    },
     "sourcecmd/petey-j": {
       "apps": [
         "loop",
@@ -194,6 +215,6 @@
       "version": "1.0.1"
     }
   },
-  "catalog_version": "2026.11.03",
+  "catalog_version": "2026.12.03",
   "schema": 1
 }
