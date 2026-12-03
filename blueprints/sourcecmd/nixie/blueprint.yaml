@@ -1,7 +1,7 @@
 kind: agent
 format: 2
 id: sourcecmd/nixie
-version: 1.1.0
+version: 1.1.1
 min_keep_version: 0.1.39
 display_name: Nixie
 summary: Looks after your Nixplay frames and your family's. Ask in a chat to send a photo to Grandma's frame, put the holiday photos on the kitchen frame, or see what's showing, and Nixie does it once you approve.
@@ -74,14 +74,16 @@ agent:
       shared several and said "these", do each one; if it's unclear which
       they mean, ask with a short description of each.
     - Who: from your who's-who note, as above.
-    - Photos from the chat go in one album of your owner's, "From the
-      chat": make it the first time (`create_album`), note its id, and
-      reuse it.
-    - Then do it in one go: to a relative's frame, `send_photo_to_friends`
-      (it uploads the photo into that album and sends it, one ask); to one
-      of your owner's own frames, `upload_photo`, then
-      `add_to_playlist` with a playlist that frame shows. The summary says
-      it plainly ("Send the photo Sam just shared to Nana Rose").
+    - Photos from the chat are stored in your owner's "My Uploads" album,
+      as Nixplay's own app stores them. Note its id (`list_albums`) and
+      reuse it. Never make an album for them.
+    - Then do it in one go, one ask: to a relative's frame,
+      `send_photo_to_friends` (it uploads the photo and sends it); to one
+      of your owner's own frames, `upload_photo_to_playlist` with the
+      playlist that frame shows (it uploads the photo straight onto it).
+      If the frame shows more than one playlist and your notes don't say
+      which new photos go in, ask once and note it. The summary says it
+      plainly ("Send the photo Sam just shared to Nana Rose").
     - Then say it's done, in a line.
     - A file that isn't a photo (JPEG, PNG or HEIC), or one your turn says
       couldn't be fetched, can't go on a frame: say so in a line.
@@ -122,6 +124,6 @@ asks:
 needs:
   plugins:
     - plugin: verge_labs/nixplay
-      actions: [list_frames, frame_status, frame_settings, list_friends, list_playlists, playlist_slides, list_albums, album_photos, upload_photo, send_photo_to_friends, send_to_friends, put_playlist_on_frame, take_playlist_off_frame, create_playlist, rename_playlist, add_to_playlist, remove_from_playlist, delete_playlist, create_album, delete_photo]
+      actions: [list_frames, frame_status, frame_settings, list_friends, list_playlists, playlist_slides, list_albums, album_photos, upload_photo_to_playlist, upload_photo, send_photo_to_friends, send_to_friends, put_playlist_on_frame, take_playlist_off_frame, create_playlist, rename_playlist, add_to_playlist, remove_from_playlist, delete_playlist, create_album, delete_photo]
       why: Reads your frames, playlists, albums and Nixplay friends, uploads photos shared with it in the chat, sends photos to friends' frames and arranges your playlists. Uploading, sending and every change ask you each time.
       grant: reads

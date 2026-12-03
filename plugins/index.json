@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2026.12.03",
+  "catalog_version": "2026.12.03.1",
   "plugins": {
     "verge_labs/club_automation": {
       "auth_scheme": "none",
@@ -116,12 +116,12 @@
       "description": "Your Nixplay digital photo frames: see your frames, playlists, albums and Nixplay friends; put playlists on your frames; build and tidy playlists; and send photos to friends' frames (a grandparent's, say). Signs in as you with your Nixplay\u2026",
       "display_name": "Nixplay frames",
       "files": {
-        "manifest.yaml": "3d0dd0fe622b999a14a0aa1b997db79152ece7eac0691b4be10ad6f446200b51",
-        "skill.md": "3297f8649e3aa0edcd28d5b2e2b878095f299cd6fcac7e50e6b0956099554f15"
+        "manifest.yaml": "861309b571835f5380eb5dea332eea3b1d37d6557455ecbc62cc738e438b8f98",
+        "skill.md": "734824f9ea0c6f22e2cde0785975e21a2acf117d46afa0a786bc1bcec10e1d7b"
       },
       "manifest_schema": 4,
       "min_daemon_version": "0.1.39",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     "verge_labs/sonos": {
       "auth_scheme": "oauth2_user",
