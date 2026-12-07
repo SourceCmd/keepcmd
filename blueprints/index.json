@@ -62,6 +62,27 @@
       ],
       "version": "1.0.1"
     },
+    "sourcecmd/flava-flave": {
+      "apps": [
+        "loop",
+        "hearth"
+      ],
+      "display_name": "Flava Flave",
+      "files": {
+        "blueprint.yaml": "6586d05114bf9c91ae7bcc4f4ffdb887a69da80002628efaec1e2f75a8bd73e0"
+      },
+      "format": 3,
+      "kind": "agent",
+      "min_keep_version": "0.1.52",
+      "summary": "An AI persona inspired by Flavor Flav's public persona; your chat's hype man, who meets every win with a \"Yeeeah boyyy!\", a clock for the occasion and a Hall of Fame to put it in.",
+      "tags": [
+        "persona",
+        "fun",
+        "hype",
+        "celebration"
+      ],
+      "version": "1.1.0"
+    },
     "sourcecmd/ludwig": {
       "apps": [
         "loop",
@@ -215,6 +236,6 @@
       "version": "1.0.1"
     }
   },
-  "catalog_version": "2026.12.04",
+  "catalog_version": "2026.12.07",
   "schema": 1
 }
