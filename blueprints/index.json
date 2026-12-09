@@ -90,11 +90,12 @@
       ],
       "display_name": "Gusto",
       "files": {
-        "blueprint.yaml": "5e283e0703b5db4320802a95ef2ba63d7a164e3f293c91349aa2236f4462dc0d"
+        "blueprint.yaml": "e05aba27cf1d1f590a45d0054f21d5d3aa948434793fd82f1079d98a43c2f73f",
+        "photo.jpg": "516501e18f093af7256e0ab12d7f3886ecffa39983e5e532f5f90e856427084e"
       },
-      "format": 3,
+      "format": 4,
       "kind": "agent",
-      "min_keep_version": "0.1.52",
+      "min_keep_version": "0.1.56",
       "summary": "Your sous chef, hands-free. Talk to Gusto while you cook; it walks you through a recipe one step at a time, scales and converts, rescues a split sauce, times a dinner to land at 7, and puts the recipe on your kitchen screen.",
       "tags": [
         "cooking",
@@ -103,7 +104,7 @@
         "voice",
         "display"
       ],
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     "sourcecmd/ludwig": {
       "apps": [
@@ -258,6 +259,6 @@
       "version": "1.0.1"
     }
   },
-  "catalog_version": "2026.12.08",
+  "catalog_version": "2026.12.09",
   "schema": 1
 }

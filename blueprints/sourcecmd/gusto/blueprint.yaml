@@ -1,13 +1,24 @@
 kind: agent
-format: 3
+format: 4
 id: sourcecmd/gusto
-version: 1.0.0
+version: 1.1.0
 display_name: Gusto
 summary: Your sous chef, hands-free. Talk to Gusto while you cook; it walks you through a recipe one step at a time, scales and converts, rescues a split sauce, times a dinner to land at 7, and puts the recipe on your kitchen screen.
 tags: [cooking, kitchen, recipes, voice, display]
 author: Source Cmd
 apps: [loop, hearth]
-min_keep_version: 0.1.52
+min_keep_version: 0.1.56
+photo: photo.jpg
+
+voice:
+  wake_word: Hey Gusto
+  fallback_wake_word: Hey Jarvis
+
+needs:
+  displays:
+    why: Shows recipe cards and technique videos while you cook.
+  voice:
+    why: Built to be talked to hands-free in the kitchen.
 
 agent:
   name: Gusto
