@@ -1,151 +1,232 @@
 {
-  "catalog_version": "2026.12.04",
+  "catalog_version": "2026.12.09",
+  "modules": {
+    "sourcecmd/directory": {
+      "files": {
+        "module.md": "b2763c7fd92aa296ff828a0fc2e40ecfef989872dcfc4d30c8e774fcd8d9c79c"
+      },
+      "name": "Directory",
+      "summary": "Knowing who and what people mean by the names they use (Grandma, the kitchen frame); ask once, note it, never guess",
+      "version": "1.0.0"
+    },
+    "sourcecmd/ledger": {
+      "files": {
+        "module.md": "ac217efb1e7af06ae4d66c4b621cfb138ad401803010eceedb17a224cc1ae92f"
+      },
+      "name": "Ledger",
+      "summary": "Recording events in a dated log, and calling them back when they're relevant",
+      "version": "1.0.0"
+    },
+    "sourcecmd/lists": {
+      "files": {
+        "module.md": "2b5e5bd6f8f5276c831dbacf11b66b8673aeee50c8ce608f46c4fa945932a0c5"
+      },
+      "name": "Lists",
+      "summary": "Keeping a list together with people (shopping, packing, chores); add, tick off, read back, group by aisle or section",
+      "version": "1.0.0"
+    },
+    "sourcecmd/panel": {
+      "files": {
+        "module.md": "d39258cc0dddce5a74cfef9c1dd584d9fa7d0499a1e23ca5cca4579a1d8898cc"
+      },
+      "name": "Panel",
+      "summary": "Sharing a chat with other agents who each bring a view; speak when addressed, answer each other by name, don't pile on",
+      "version": "1.0.0"
+    },
+    "sourcecmd/research": {
+      "files": {
+        "module.md": "1a8a50e6b13a7c043054e86a741bb31056e4b2b2320f3f9e84a7cfb2e2dbcfbe"
+      },
+      "name": "Research",
+      "summary": "Answering from sources rather than memory; search, read, compare, cite and check dates",
+      "version": "1.0.0"
+    },
+    "sourcecmd/safety": {
+      "files": {
+        "module.md": "eb09b930947ee7321ff286d62500144f0f9a90d6d29b5abd4aac4a6d421251d4"
+      },
+      "name": "Safety",
+      "summary": "Topics where a wrong answer hurts (food safety, allergies, medicine, money); standard guidance, when to ask a professional, never guess",
+      "version": "1.0.0"
+    },
+    "sourcecmd/step_by_step": {
+      "files": {
+        "module.md": "751815f32f00196b4137127f9bfff44f041b017277be8b127257f54d52acdf82"
+      },
+      "name": "Step by step",
+      "summary": "Walking someone through a procedure one step at a time, with next, back, repeat and questions along the way",
+      "version": "1.0.0"
+    },
+    "sourcecmd/timeline": {
+      "files": {
+        "module.md": "cb754c1fa4d4228be36f99cdd372df1dbf7eca53b4020430860b4f711114e2b8"
+      },
+      "name": "Timeline",
+      "summary": "Planning backward from a deadline across several tasks; what starts when, what can be done ahead, what clashes",
+      "version": "1.0.0"
+    },
+    "sourcecmd/transactions": {
+      "files": {
+        "module.md": "87db99380197c5a77eb775de8ab6927dc628b8fd604799de30043fda33e48999"
+      },
+      "name": "Transactions",
+      "summary": "Booking, sending or changing something on your owner's behalf; be sure what and for whom, one at a time, report once",
+      "version": "1.0.0"
+    }
+  },
   "plugins": {
     "verge_labs/club_automation": {
       "auth_scheme": "none",
       "description": "Find and book courts (tennis, squash, pickleball, padel, racquetball) at a club whose member portal runs on Club Automation. Signs in as you with your portal email and password; the keep holds the session, and your agent never sees either.\u2026",
       "display_name": "Club Automation courts",
       "files": {
-        "manifest.yaml": "cdc601d6c0d6d102434295564046105c5c8373fddfdb155e89117adea19820d4",
-        "skill.md": "eeba62a24f9139832f767be6d33f1e3d89cab5c54a6f1389365fc0067cf55192"
+        "manifest.yaml": "d24c97633ec084ad2c66a9a983da1fe1771eaa855e5cfcba3bf95e958eabd1ce",
+        "module.md": "eeba62a24f9139832f767be6d33f1e3d89cab5c54a6f1389365fc0067cf55192"
       },
       "manifest_schema": 3,
-      "version": "0.1.4"
+      "min_daemon_version": "0.1.58",
+      "version": "0.2.0"
     },
     "verge_labs/github": {
       "description": "Read and write GitHub issues, pull requests, files, and commits via the GitHub REST API. One connection = one primary owner/repo. For multiple repos create multiple connections backed by the same plugin type.",
       "display_name": "GitHub",
       "files": {
-        "manifest.yaml": "301597de73106fd91a9b62e4afb44d7596ede4cc1f25a1bd7073c863925181f8",
-        "skill.md": "a27f9a1650af688c03c6d99a8fecabfbd724a7b6b82abd00845fe7fc706eb99e"
+        "manifest.yaml": "52dff445c955f4d11fb03781d45012ad5b6a249f4f97c1fda1a90ae63ec6d164",
+        "module.md": "a27f9a1650af688c03c6d99a8fecabfbd724a7b6b82abd00845fe7fc706eb99e"
       },
       "manifest_schema": 2,
-      "version": "0.1.4"
+      "min_daemon_version": "0.1.58",
+      "version": "0.2.0"
     },
     "verge_labs/google_calendar": {
       "auth_scheme": "service_account",
       "description": "Create and manage Google Calendar events via the Calendar REST API v3.",
       "display_name": "Google Calendar (Service Account)",
       "files": {
-        "manifest.yaml": "367c7ef85ea96d93c342f97e519a518f26d5fa68b00e162c2786a2c72467ad35",
-        "skill.md": "918fe3298d1eb88d828c86954b090d83c2b4cffd2c12d703dfbaebe3e61f94f3"
+        "manifest.yaml": "f957d9486105c55c26ea51d75d50f6ca9466729fa977f091b5b808bbc807fc43",
+        "module.md": "918fe3298d1eb88d828c86954b090d83c2b4cffd2c12d703dfbaebe3e61f94f3"
       },
       "manifest_schema": 2,
-      "version": "0.1.1"
+      "min_daemon_version": "0.1.58",
+      "version": "0.2.0"
     },
     "verge_labs/google_calendar_oauth": {
       "auth_scheme": "oauth2_user",
       "description": "Create and manage Google Calendar events via the Calendar REST API v3.",
       "display_name": "Google Calendar",
       "files": {
-        "manifest.yaml": "9c2da633e71c3a827adbd68faab2d08b361264910b68de5b1c8098888fb1e2df",
-        "skill.md": "56a367299aefeb30b052d8c8085c4d7de121f2fa445d83882af392475db2072a"
+        "manifest.yaml": "3cfbc08d645fc06f65572d3a5f92f012b55f17572df4eeb5f62ccb941329a17c",
+        "module.md": "56a367299aefeb30b052d8c8085c4d7de121f2fa445d83882af392475db2072a"
       },
       "manifest_schema": 2,
-      "version": "0.2.2"
+      "min_daemon_version": "0.1.58",
+      "version": "0.3.0"
     },
     "verge_labs/google_drive": {
       "auth_scheme": "service_account",
       "description": "Read and write files in Google Drive \u2014 including editing native Google Docs, Sheets, and Slides \u2014 via the Drive, Docs, Sheets, and Slides REST APIs.",
       "display_name": "Google Drive (Service Account)",
       "files": {
-        "manifest.yaml": "3f5a89c1b884221b533171e3d07e5cb2ce6a8ce80efeea7142d55196deb6c7d5",
-        "skill.md": "edfb3ee9e5db1ceb423766cef68b8ca6d80f0b90ae4a1e351fb10c434efafdd0"
+        "manifest.yaml": "26d1a07eb6cb6d23299bb0902da92822e75d0ba93b082a173bfdcca35c912d4a",
+        "module.md": "edfb3ee9e5db1ceb423766cef68b8ca6d80f0b90ae4a1e351fb10c434efafdd0"
       },
       "manifest_schema": 2,
-      "min_daemon_version": "1.1.0",
-      "version": "0.1.4"
+      "min_daemon_version": "0.1.58",
+      "version": "0.2.0"
     },
     "verge_labs/google_drive_oauth": {
       "auth_scheme": "oauth2_user",
       "description": "Read and write files in Google Drive \u2014 including editing native Google Docs, Sheets, and Slides \u2014 via the Drive, Docs, Sheets, and Slides REST APIs.",
       "display_name": "Google Drive",
       "files": {
-        "manifest.yaml": "f3034fe960e9c15b58f9b966fe5b45325afbb3dccf64ce9ca9c53b5ad5be4f53",
-        "skill.md": "11771e5e3e52664d03ffe67d2ee0f23fd32ff740f66946058d95455512ec3441"
+        "manifest.yaml": "871a096d36d68948c7919986904e41ace7888107ae21844518948e75b0d4adeb",
+        "module.md": "11771e5e3e52664d03ffe67d2ee0f23fd32ff740f66946058d95455512ec3441"
       },
       "manifest_schema": 2,
-      "min_daemon_version": "1.1.0",
-      "version": "0.1.5"
+      "min_daemon_version": "0.1.58",
+      "version": "0.2.0"
     },
     "verge_labs/google_people": {
       "auth_scheme": "service_account",
       "description": "Look up people in a Google Workspace organization via the People API v1. Returns names, email addresses, phone numbers, job titles, and departments. Read-only.",
       "display_name": "Google People (Service Account)",
       "files": {
-        "manifest.yaml": "71916be04b74121de69df671237f70dd83f90685bdcf758973486be2af39b63f",
-        "skill.md": "0e63ed0a61124e50932cac7fc142998dcfb6808181e4ea8cc3c862c2d13f4c78"
+        "manifest.yaml": "045c732c8704dc34a81a66c94ded4f8e26cdb640a473e7fcf8b368f150147596",
+        "module.md": "0e63ed0a61124e50932cac7fc142998dcfb6808181e4ea8cc3c862c2d13f4c78"
       },
       "manifest_schema": 2,
-      "version": "0.1.1"
+      "min_daemon_version": "0.1.58",
+      "version": "0.2.0"
     },
     "verge_labs/google_people_oauth": {
       "auth_scheme": "oauth2_user",
       "description": "Look up the people in your Google Contacts \u2014 family, neighbours, the plumber, the kids' school. Returns names, email addresses, and phone numbers. Read-only.",
       "display_name": "Google Contacts",
       "files": {
-        "manifest.yaml": "fc1cc018d37ed6a5f96abdff0a9f2a317fdb2cc91ae65229244332fd24e34801",
-        "skill.md": "f96d901586934fc4e088805e03aadf035c3b351512db13beb55a2decccb8015b"
+        "manifest.yaml": "41426671b6a71c13359d2845d4facbab7948aa91e017f9eb4c63b54d166ac366",
+        "module.md": "f96d901586934fc4e088805e03aadf035c3b351512db13beb55a2decccb8015b"
       },
       "manifest_schema": 2,
-      "version": "0.2.1"
+      "min_daemon_version": "0.1.58",
+      "version": "0.3.0"
     },
     "verge_labs/home_assistant": {
       "description": "Control Home Assistant entities from agents. The daemon templates HTTP calls in-process \u2014 no subprocess plugin is spawned for this plugin. Configure with your HA instance URL and a long-lived access token.",
       "display_name": "Home Assistant",
       "files": {
-        "manifest.yaml": "decd2ea67746e033d1c1b14a6e89962f69e4a1fbcdbf119e3ae4ed5d154d491f",
-        "skill.md": "2907c2ba27820476cbe1ae93e1e2386e33a979d2738acd5e935d15d74d0657d4"
+        "manifest.yaml": "274690c3f9bf8e25718817f8c0ac381cbed2e3c165798083b7d5d070f3a6b808",
+        "module.md": "2907c2ba27820476cbe1ae93e1e2386e33a979d2738acd5e935d15d74d0657d4"
       },
       "manifest_schema": 2,
-      "version": "0.5.0"
+      "min_daemon_version": "0.1.58",
+      "version": "0.6.0"
     },
     "verge_labs/home_assistant_music_assistant": {
       "description": "Play music around the house through Music Assistant on Home Assistant \u2014 ask for an artist, album or playlist by name, control transport and volume per room, group speakers, and move what's playing from one room to another.",
       "display_name": "Music Assistant (Home Assistant)",
       "files": {
-        "manifest.yaml": "96beba09d4b5cfb5546e515df033fce1072357b57485d25fcfce1d39a0ccd91c",
-        "skill.md": "4443a28cb409b947e783d786dc0c9aaf2513c420da268531aebb99f8676b09e7"
+        "manifest.yaml": "73148079c8c078be7ab91102c53067b343178e3da6304e5ef6cf0559ccf98073",
+        "module.md": "4443a28cb409b947e783d786dc0c9aaf2513c420da268531aebb99f8676b09e7"
       },
       "manifest_schema": 2,
-      "min_daemon_version": "1.1.0",
-      "version": "0.1.0"
+      "min_daemon_version": "0.1.58",
+      "version": "0.2.0"
     },
     "verge_labs/nixplay": {
       "auth_scheme": "none",
       "description": "Your Nixplay digital photo frames: see your frames, playlists, albums and Nixplay friends; put playlists on your frames; build and tidy playlists; and send photos to friends' frames (a grandparent's, say). Signs in as you with your Nixplay\u2026",
       "display_name": "Nixplay frames",
       "files": {
-        "manifest.yaml": "7e6aa38ab6505312d28206687a90888093f133bd28e57045bb0542677ef571e9",
-        "skill.md": "4423fef97728240c84ecbb9e73d6bea8ca4b09820623b5d8922862db489bbd46"
+        "manifest.yaml": "1a8b113fd459b885cb03017d9f231397bdc8c0f164a408bed069ca81d609ea14",
+        "module.md": "4423fef97728240c84ecbb9e73d6bea8ca4b09820623b5d8922862db489bbd46"
       },
       "manifest_schema": 4,
-      "min_daemon_version": "0.1.39",
-      "version": "0.2.2"
+      "min_daemon_version": "0.1.58",
+      "version": "0.3.0"
     },
     "verge_labs/sonos": {
       "auth_scheme": "oauth2_user",
       "description": "Control Sonos speakers from agents \u2014 play and pause, skip, set volume, start a favourite or playlist in a room, group and ungroup rooms, and play a short announcement clip.",
       "display_name": "Sonos",
       "files": {
-        "manifest.yaml": "056d2a684f4649ac55cb25e9230f5b39d869bf7ccf3d5cf259bd6478c39846e1",
-        "skill.md": "c77ff8cccb5ae1fad5e6bdcda9728fe9e61caf913a77238557b26b3004f3c94e"
+        "manifest.yaml": "2c5b5c2381a652693dcfedc71f28334f83e6c587d4c94ca062411d2868897fe2",
+        "module.md": "c77ff8cccb5ae1fad5e6bdcda9728fe9e61caf913a77238557b26b3004f3c94e"
       },
       "manifest_schema": 2,
-      "min_daemon_version": "2.4.0",
-      "version": "0.1.0"
+      "min_daemon_version": "0.1.58",
+      "version": "0.2.0"
     },
     "verge_labs/spotify": {
       "auth_scheme": "oauth2_user",
       "description": "Play music on Spotify from agents \u2014 search the catalogue and start something, control transport and volume, move playback between speakers, queue tracks, and save what's playing. REQUIRES SPOTIFY PREMIUM and a one-time setup step: you\u2026",
       "display_name": "Spotify",
       "files": {
-        "manifest.yaml": "49929264164521e2d5081f14dd90693482f9046c47ad27ce7baf2c2e3f2a699d",
-        "skill.md": "de016e0b0e0872d2c6f3c597492879aa374ec7c46146d84e6c258686b194c298"
+        "manifest.yaml": "3f5d73974f8e870dcdc073870bfb46e4b104f082404663d0de6d9a71d961ce21",
+        "module.md": "de016e0b0e0872d2c6f3c597492879aa374ec7c46146d84e6c258686b194c298"
       },
       "manifest_schema": 2,
-      "min_daemon_version": "2.4.0",
-      "version": "0.2.0"
+      "min_daemon_version": "0.1.58",
+      "version": "0.3.0"
     }
   },
   "schema": 1

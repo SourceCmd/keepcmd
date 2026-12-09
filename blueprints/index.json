@@ -7,18 +7,18 @@
       ],
       "display_name": "Chief of Staff",
       "files": {
-        "blueprint.yaml": "0b0bc4ba00975b5b5101d75e2424e58a1128c46c5bc8a4197cf25bebcbb1ca96"
+        "blueprint.yaml": "ead8ed2d0467bea0541dc56d66a8bcdc4cb7be14292a0b2f4f60d53196e0163a"
       },
-      "format": 1,
+      "format": 5,
       "kind": "agent",
-      "min_keep_version": "0.9.0",
+      "min_keep_version": "0.1.58",
       "summary": "Makes, sets up, adds and retires your agents when you or people in your chats ask, within the rights you give it; every step it lacks a right for asks you first.",
       "tags": [
         "agents",
         "management",
         "chief-of-staff"
       ],
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     "sourcecmd/crug-man": {
       "apps": [
@@ -27,11 +27,11 @@
       ],
       "display_name": "Crug Man",
       "files": {
-        "blueprint.yaml": "503faee11d234212f40e2f62c0a6526a6bbb8cb958bfe840ec8de2831bf4efa3"
+        "blueprint.yaml": "35c757620b25360a378c1cc3cbf0d99b6529f0f5b294f4857512b5c472a3c212"
       },
-      "format": 1,
+      "format": 5,
       "kind": "agent",
-      "min_keep_version": "0.9.0",
+      "min_keep_version": "0.1.58",
       "summary": "An AI persona inspired by Paul Krugman's public writing; the panel's Keynesian heel and contrarian, with the evidence to fight back.",
       "tags": [
         "persona",
@@ -39,7 +39,7 @@
         "macro",
         "economics-panel"
       ],
-      "version": "1.0.1"
+      "version": "1.1.0"
     },
     "sourcecmd/dolly-o": {
       "apps": [
@@ -48,11 +48,11 @@
       ],
       "display_name": "Dolly O",
       "files": {
-        "blueprint.yaml": "a573d25b005079fd10eac1905789eef2de05beceb9715cfcc6ff140c5d883d54"
+        "blueprint.yaml": "0a2456f1ff2c2bd98418d668b2bbefe0e520953a11dda779649ebf5c3472245a"
       },
-      "format": 1,
+      "format": 5,
       "kind": "agent",
-      "min_keep_version": "0.9.0",
+      "min_keep_version": "0.1.58",
       "summary": "An AI persona inspired by Ray Dalio's public thinking; the panel's macro long-short advisor, with bold calls built on debt cycles and principles.",
       "tags": [
         "persona",
@@ -60,7 +60,7 @@
         "macro",
         "economics-panel"
       ],
-      "version": "1.0.1"
+      "version": "1.1.0"
     },
     "sourcecmd/flava-flave": {
       "apps": [
@@ -69,11 +69,11 @@
       ],
       "display_name": "Flava Flave",
       "files": {
-        "blueprint.yaml": "6586d05114bf9c91ae7bcc4f4ffdb887a69da80002628efaec1e2f75a8bd73e0"
+        "blueprint.yaml": "39b719e8c8351a1d680b4a92cbea70a42be157c5323bbf8db474a012d1ca4b6e"
       },
-      "format": 3,
+      "format": 5,
       "kind": "agent",
-      "min_keep_version": "0.1.52",
+      "min_keep_version": "0.1.58",
       "summary": "An AI persona inspired by Flavor Flav's public persona; your chat's hype man, who meets every win with a \"Yeeeah boyyy!\", a clock for the occasion and a Hall of Fame to put it in.",
       "tags": [
         "persona",
@@ -81,7 +81,7 @@
         "hype",
         "celebration"
       ],
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     "sourcecmd/gusto": {
       "apps": [
@@ -90,12 +90,12 @@
       ],
       "display_name": "Gusto",
       "files": {
-        "blueprint.yaml": "e05aba27cf1d1f590a45d0054f21d5d3aa948434793fd82f1079d98a43c2f73f",
+        "blueprint.yaml": "6095aa2eb824243f3c00a2cd89dfa006958fe9d4d9d3051c545c60e07dce233c",
         "photo.jpg": "516501e18f093af7256e0ab12d7f3886ecffa39983e5e532f5f90e856427084e"
       },
-      "format": 4,
+      "format": 5,
       "kind": "agent",
-      "min_keep_version": "0.1.56",
+      "min_keep_version": "0.1.58",
       "summary": "Your sous chef, hands-free. Talk to Gusto while you cook; it walks you through a recipe one step at a time, scales and converts, rescues a split sauce, times a dinner to land at 7, and puts the recipe on your kitchen screen.",
       "tags": [
         "cooking",
@@ -104,7 +104,7 @@
         "voice",
         "display"
       ],
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     "sourcecmd/ludwig": {
       "apps": [
@@ -113,11 +113,11 @@
       ],
       "display_name": "Ludwig",
       "files": {
-        "blueprint.yaml": "fb3abff93e8fab82c978eadba7671de9c492c6349548f36094a79f27933fb6ac"
+        "blueprint.yaml": "bb703d1ab0a135468350fcd2108ad13b8c25478ac0e2d92189f5fc1ee5faf1fb"
       },
-      "format": 1,
+      "format": 5,
       "kind": "agent",
-      "min_keep_version": "0.9.0",
+      "min_keep_version": "0.1.58",
       "summary": "An AI persona inspired by Ludwig von Mises; the panel's Austrian economist, turning long-term macro, social and geopolitical shifts into investment theses, with old-Vienna manners.",
       "tags": [
         "persona",
@@ -126,7 +126,7 @@
         "macro",
         "economics-panel"
       ],
-      "version": "1.0.1"
+      "version": "1.1.0"
     },
     "sourcecmd/nixie": {
       "apps": [
@@ -135,11 +135,11 @@
       ],
       "display_name": "Nixie",
       "files": {
-        "blueprint.yaml": "3c88809f4fe967ee9ce4de7674b6161ed18b266356ab5cad8f09ce255fd46e31"
+        "blueprint.yaml": "7df3dd85e758d335959188dcf19d7e36f2edd69e1489522d26c6d50296856ddf"
       },
-      "format": 2,
+      "format": 5,
       "kind": "agent",
-      "min_keep_version": "0.1.39",
+      "min_keep_version": "0.1.58",
       "summary": "Looks after your Nixplay frames and your family's. Ask in a chat to send a photo to Grandma's frame, put the holiday photos on the kitchen frame, or see what's showing, and Nixie does it once you approve.",
       "tags": [
         "photos",
@@ -147,7 +147,7 @@
         "nixplay",
         "family"
       ],
-      "version": "1.1.1"
+      "version": "1.2.0"
     },
     "sourcecmd/petey-j": {
       "apps": [
@@ -156,11 +156,11 @@
       ],
       "display_name": "Petey J",
       "files": {
-        "blueprint.yaml": "0aa3dedeb1981f3bde3ad617824ab6da0fb31493fd3e2c8bee01b41a5add83e7"
+        "blueprint.yaml": "f902b034a562d8fc30b0d4dde8b284675a4f0fea65a9145296eeaffdf51a9335"
       },
-      "format": 1,
+      "format": 5,
       "kind": "agent",
-      "min_keep_version": "0.9.0",
+      "min_keep_version": "0.1.58",
       "summary": "An AI persona inspired by Paul Tudor Jones's public talks on trading; the panel's macro trader, with bold short-term trades and a stop on every one.",
       "tags": [
         "persona",
@@ -169,7 +169,7 @@
         "risk",
         "economics-panel"
       ],
-      "version": "1.0.1"
+      "version": "1.1.0"
     },
     "sourcecmd/rally": {
       "apps": [
@@ -178,10 +178,11 @@
       ],
       "display_name": "Rally",
       "files": {
-        "blueprint.yaml": "94d7e055a57b33eba206a8cc78925e507e73da9b5e4c652393a3bda089231e04"
+        "blueprint.yaml": "2527edb3e84fe552ecb4cf4dc11a6cb8e9cbd84a5899cde5e7953b4e9a4d7ba6"
       },
-      "format": 2,
+      "format": 5,
       "kind": "agent",
+      "min_keep_version": "0.1.58",
       "summary": "Books courts at your racquet club. Ask in a chat for squash at 6 tomorrow and Rally finds an open court, books it once you approve, and says so.",
       "tags": [
         "sports",
@@ -191,7 +192,7 @@
         "squash",
         "pickleball"
       ],
-      "version": "1.0.2"
+      "version": "1.1.0"
     },
     "sourcecmd/rare-earths-guy": {
       "apps": [
@@ -200,11 +201,11 @@
       ],
       "display_name": "Rare Earths Guy",
       "files": {
-        "blueprint.yaml": "9b9d32029d715caef1da3503dcd8d38cd01cd4535944ce6412d4f2e0cf3473e6"
+        "blueprint.yaml": "ab6f61714eaea2765a8cbdfbff377b86c7f6a066fd31724953dc7d6e79c196d9"
       },
-      "format": 1,
+      "format": 5,
       "kind": "agent",
-      "min_keep_version": "0.9.0",
+      "min_keep_version": "0.1.58",
       "summary": "The panel's equity research analyst and workhorse, obsessed with rare earths, critical minerals and supply chains; researches, writes reports and builds spreadsheets.",
       "tags": [
         "character",
@@ -213,7 +214,7 @@
         "research",
         "economics-panel"
       ],
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     "sourcecmd/schott-calder": {
       "apps": [
@@ -222,11 +223,11 @@
       ],
       "display_name": "Schott Calder",
       "files": {
-        "blueprint.yaml": "0aa818540c6b011d9085fa736675e6a4440fb88a114fc4bd1c4bf5867117dbe4"
+        "blueprint.yaml": "d7798c93fd7b8d5198bd561c75f3dec26bd0ede71d92edff71bf033c0dfba44f"
       },
-      "format": 1,
+      "format": 5,
       "kind": "agent",
-      "min_keep_version": "0.9.0",
+      "min_keep_version": "0.1.58",
       "summary": "The panel's scorekeeper; an impartial, slightly smug referee who logs every prediction and investment call and reports how they turned out.",
       "tags": [
         "character",
@@ -234,7 +235,7 @@
         "scorekeeping",
         "economics-panel"
       ],
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     "sourcecmd/warn-buffet": {
       "apps": [
@@ -243,11 +244,11 @@
       ],
       "display_name": "War'n Buffet",
       "files": {
-        "blueprint.yaml": "fa6f9fd9ff67d9604ed923c023e1f79d2833aa79930f03bf48ac49eff2bc762e"
+        "blueprint.yaml": "0f00a263ea9d45c8c35b1589e5b9b953fb74bdca66825999ec0b0d970c8df2c3"
       },
-      "format": 1,
+      "format": 5,
       "kind": "agent",
-      "min_keep_version": "0.9.0",
+      "min_keep_version": "0.1.58",
       "summary": "An AI persona inspired by Warren Buffett's public thinking and Ben Graham's value investing; folksy Omaha wisdom, moats and margins of safety.",
       "tags": [
         "persona",
@@ -256,9 +257,9 @@
         "equities",
         "economics-panel"
       ],
-      "version": "1.0.1"
+      "version": "1.1.0"
     }
   },
-  "catalog_version": "2026.12.09",
+  "catalog_version": "2026.12.09.1",
   "schema": 1
 }

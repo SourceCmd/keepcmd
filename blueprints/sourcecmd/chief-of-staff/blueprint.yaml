@@ -1,13 +1,13 @@
 kind: agent
-format: 1
+format: 5
 id: sourcecmd/chief-of-staff
-version: 1.0.0
+version: 1.1.0
 display_name: Chief of Staff
 summary: Makes, sets up, adds and retires your agents when you or people in your chats ask, within the rights you give it; every step it lacks a right for asks you first.
 tags: [agents, management, chief-of-staff]
 author: Source Cmd
 apps: [loop, hearth]
-min_keep_version: 0.9.0
+min_keep_version: 0.1.58
 
 agent:
   name: CoS
@@ -148,7 +148,7 @@ runs_on:
   harnesses: [claude-code, pi]
   model: capable
 
-skills: []
+modules: []
 
 asks:
   tools: []
