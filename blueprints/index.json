@@ -83,6 +83,28 @@
       ],
       "version": "1.1.0"
     },
+    "sourcecmd/gusto": {
+      "apps": [
+        "loop",
+        "hearth"
+      ],
+      "display_name": "Gusto",
+      "files": {
+        "blueprint.yaml": "5e283e0703b5db4320802a95ef2ba63d7a164e3f293c91349aa2236f4462dc0d"
+      },
+      "format": 3,
+      "kind": "agent",
+      "min_keep_version": "0.1.52",
+      "summary": "Your sous chef, hands-free. Talk to Gusto while you cook; it walks you through a recipe one step at a time, scales and converts, rescues a split sauce, times a dinner to land at 7, and puts the recipe on your kitchen screen.",
+      "tags": [
+        "cooking",
+        "kitchen",
+        "recipes",
+        "voice",
+        "display"
+      ],
+      "version": "1.0.0"
+    },
     "sourcecmd/ludwig": {
       "apps": [
         "loop",
@@ -236,6 +258,6 @@
       "version": "1.0.1"
     }
   },
-  "catalog_version": "2026.12.07",
+  "catalog_version": "2026.12.08",
   "schema": 1
 }
