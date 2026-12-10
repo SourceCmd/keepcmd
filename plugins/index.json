@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2026.12.09",
+  "catalog_version": "2026.12.09.1",
   "modules": {
     "sourcecmd/directory": {
       "files": {
@@ -171,26 +171,124 @@
       "version": "0.3.0"
     },
     "verge_labs/home_assistant": {
-      "description": "Control Home Assistant entities from agents. The daemon templates HTTP calls in-process \u2014 no subprocess plugin is spawned for this plugin. Configure with your HA instance URL and a long-lived access token.",
+      "description": "The connection to your Home Assistant: its address and an access token, shared by every Home Assistant add-on. On its own it can read the house's state; its add-ons (Lights, Climate, Locks, Covers, Media, Announce, Music Assistant) choose\u2026",
       "display_name": "Home Assistant",
       "files": {
-        "manifest.yaml": "274690c3f9bf8e25718817f8c0ac381cbed2e3c165798083b7d5d070f3a6b808",
-        "module.md": "2907c2ba27820476cbe1ae93e1e2386e33a979d2738acd5e935d15d74d0657d4"
+        "manifest.yaml": "2f0c8b7026825620ce3be1ea8ea2fb3d80025d451fee6b9719764ee8c91e05a1",
+        "module.md": "de50cd385f1a481ec07936c8a32f8ef76c5db9be12a6d8d7ecf43ecf1b2e2785"
       },
-      "manifest_schema": 2,
-      "min_daemon_version": "0.1.58",
-      "version": "0.6.0"
+      "manifest_schema": 5,
+      "min_daemon_version": "0.1.59",
+      "role": "base",
+      "version": "1.0.0"
+    },
+    "verge_labs/home_assistant_announce": {
+      "description": "Speak out loud on the house's voice satellites, and listen for the reply, on the Home Assistant connection. Voice replies to someone who spoke to a satellite go through this add-on.",
+      "display_name": "Announce (Home Assistant)",
+      "extends": "verge_labs/home_assistant",
+      "files": {
+        "manifest.yaml": "7675fbc3b188c3ecc69a704d708ca100ba0cc623061e39dcba5cc2e90083babc",
+        "module.md": "b7388624d04b32d8243a87dbea64db6afb8288aafc56a786b993f3c5c15572df"
+      },
+      "manifest_schema": 5,
+      "min_daemon_version": "0.1.59",
+      "version": "1.0.0",
+      "when_has": [
+        "ha.assist_satellite"
+      ]
+    },
+    "verge_labs/home_assistant_climate": {
+      "description": "Set thermostats' target temperature and mode on the Home Assistant connection.",
+      "display_name": "Climate (Home Assistant)",
+      "extends": "verge_labs/home_assistant",
+      "files": {
+        "manifest.yaml": "97827599dcbf23e92071d7623306926452e2d62aeb2389dacba5a2695299b9cc",
+        "module.md": "0dbb719f6509313a419bcc03d58ca56897595c7618120a3791f34fa0e0e5e9b2"
+      },
+      "manifest_schema": 5,
+      "min_daemon_version": "0.1.59",
+      "version": "1.0.0",
+      "when_has": [
+        "ha.climate"
+      ]
+    },
+    "verge_labs/home_assistant_covers": {
+      "description": "Open, close and stop blinds, shades, curtains and garage doors on the Home Assistant connection.",
+      "display_name": "Covers (Home Assistant)",
+      "extends": "verge_labs/home_assistant",
+      "files": {
+        "manifest.yaml": "eb1078a5f60c6b23bca5429a81ea9791618a631029a710245d91887366844f54",
+        "module.md": "25970036888d98322bd6a1577210654197e85097edbe3af4c2dc6a53ad6b3f0e"
+      },
+      "manifest_schema": 5,
+      "min_daemon_version": "0.1.59",
+      "version": "1.0.0",
+      "when_has": [
+        "ha.cover"
+      ]
+    },
+    "verge_labs/home_assistant_lights": {
+      "description": "Turn lights, switches and fans on and off, dim lights, and activate the scenes the household set up, on the Home Assistant connection.",
+      "display_name": "Lights (Home Assistant)",
+      "extends": "verge_labs/home_assistant",
+      "files": {
+        "manifest.yaml": "61f75118a19f2bd537042ed16ab371bf187390549e46a35fb705bb9f614dbaac",
+        "module.md": "e0810c5475c2f9838e54b0c9e02d29d22a624849b9d0a1da30404d749ca34654"
+      },
+      "manifest_schema": 5,
+      "min_daemon_version": "0.1.59",
+      "version": "1.0.0",
+      "when_has": [
+        "ha.light",
+        "ha.switch",
+        "ha.fan",
+        "ha.scene"
+      ]
+    },
+    "verge_labs/home_assistant_locks": {
+      "description": "Lock and unlock smart locks on the Home Assistant connection. Both ask the household every time by default.",
+      "display_name": "Locks (Home Assistant)",
+      "extends": "verge_labs/home_assistant",
+      "files": {
+        "manifest.yaml": "555b6399e7848eca9fdf45bf101d9007104ee4199f9e0c93c91f34d2a8e8a714",
+        "module.md": "68b11dd9f6cb1c0ae33722e9a400b69862e7bd6feb04c3ba7a98ce5ecc4eaf1c"
+      },
+      "manifest_schema": 5,
+      "min_daemon_version": "0.1.59",
+      "version": "1.0.0",
+      "when_has": [
+        "ha.lock"
+      ]
+    },
+    "verge_labs/home_assistant_media": {
+      "description": "Play, pause, skip, set the volume of and turn off the house's media players (TVs, speakers) on the Home Assistant connection.",
+      "display_name": "Media (Home Assistant)",
+      "extends": "verge_labs/home_assistant",
+      "files": {
+        "manifest.yaml": "f40bc741d3a19952438076685575998c35c5d979dafc1a9c902164230ff55682",
+        "module.md": "33ea6a0ec597a01fd7d1404bb4a5de808deb95ee06cf301bd51e590cfd3573d8"
+      },
+      "manifest_schema": 5,
+      "min_daemon_version": "0.1.59",
+      "version": "1.0.0",
+      "when_has": [
+        "ha.media_player"
+      ]
     },
     "verge_labs/home_assistant_music_assistant": {
       "description": "Play music around the house through Music Assistant on Home Assistant \u2014 ask for an artist, album or playlist by name, control transport and volume per room, group speakers, and move what's playing from one room to another.",
       "display_name": "Music Assistant (Home Assistant)",
+      "extends": "verge_labs/home_assistant",
       "files": {
-        "manifest.yaml": "73148079c8c078be7ab91102c53067b343178e3da6304e5ef6cf0559ccf98073",
-        "module.md": "4443a28cb409b947e783d786dc0c9aaf2513c420da268531aebb99f8676b09e7"
+        "manifest.yaml": "43d0cb2b42e08924fa1526f7cb70a37b5ad8ca0b7e7dd2df62681e2fbfdc0ffc",
+        "module.md": "db40631f797567bbf91b28ed5fb12c4583db0fc781eebb2d3543622c1d6dfa90"
       },
-      "manifest_schema": 2,
-      "min_daemon_version": "0.1.58",
-      "version": "0.2.0"
+      "manifest_schema": 5,
+      "min_daemon_version": "0.1.59",
+      "version": "1.0.0",
+      "when_has": [
+        "ha.music_assistant"
+      ]
     },
     "verge_labs/nixplay": {
       "auth_scheme": "none",
