@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2026.12.09.1",
+  "catalog_version": "2026.12.12",
   "modules": {
     "sourcecmd/directory": {
       "files": {
@@ -103,72 +103,36 @@
       "description": "Create and manage Google Calendar events via the Calendar REST API v3.",
       "display_name": "Google Calendar (Service Account)",
       "files": {
-        "manifest.yaml": "f957d9486105c55c26ea51d75d50f6ca9466729fa977f091b5b808bbc807fc43",
+        "manifest.yaml": "cb6f77ecc678becb25929c3094a3095287c424dfb74f747fe7a3d0d0c6a1c4ea",
         "module.md": "918fe3298d1eb88d828c86954b090d83c2b4cffd2c12d703dfbaebe3e61f94f3"
       },
       "manifest_schema": 2,
       "min_daemon_version": "0.1.58",
-      "version": "0.2.0"
-    },
-    "verge_labs/google_calendar_oauth": {
-      "auth_scheme": "oauth2_user",
-      "description": "Create and manage Google Calendar events via the Calendar REST API v3.",
-      "display_name": "Google Calendar",
-      "files": {
-        "manifest.yaml": "3cfbc08d645fc06f65572d3a5f92f012b55f17572df4eeb5f62ccb941329a17c",
-        "module.md": "56a367299aefeb30b052d8c8085c4d7de121f2fa445d83882af392475db2072a"
-      },
-      "manifest_schema": 2,
-      "min_daemon_version": "0.1.58",
-      "version": "0.3.0"
+      "version": "0.2.1"
     },
     "verge_labs/google_drive": {
       "auth_scheme": "service_account",
       "description": "Read and write files in Google Drive \u2014 including editing native Google Docs, Sheets, and Slides \u2014 via the Drive, Docs, Sheets, and Slides REST APIs.",
       "display_name": "Google Drive (Service Account)",
       "files": {
-        "manifest.yaml": "26d1a07eb6cb6d23299bb0902da92822e75d0ba93b082a173bfdcca35c912d4a",
+        "manifest.yaml": "0abc029e4eeff442150dea70abe12edb307f7eab344b530308d2e438479bd600",
         "module.md": "edfb3ee9e5db1ceb423766cef68b8ca6d80f0b90ae4a1e351fb10c434efafdd0"
       },
       "manifest_schema": 2,
       "min_daemon_version": "0.1.58",
-      "version": "0.2.0"
-    },
-    "verge_labs/google_drive_oauth": {
-      "auth_scheme": "oauth2_user",
-      "description": "Read and write files in Google Drive \u2014 including editing native Google Docs, Sheets, and Slides \u2014 via the Drive, Docs, Sheets, and Slides REST APIs.",
-      "display_name": "Google Drive",
-      "files": {
-        "manifest.yaml": "871a096d36d68948c7919986904e41ace7888107ae21844518948e75b0d4adeb",
-        "module.md": "11771e5e3e52664d03ffe67d2ee0f23fd32ff740f66946058d95455512ec3441"
-      },
-      "manifest_schema": 2,
-      "min_daemon_version": "0.1.58",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     "verge_labs/google_people": {
       "auth_scheme": "service_account",
       "description": "Look up people in a Google Workspace organization via the People API v1. Returns names, email addresses, phone numbers, job titles, and departments. Read-only.",
       "display_name": "Google People (Service Account)",
       "files": {
-        "manifest.yaml": "045c732c8704dc34a81a66c94ded4f8e26cdb640a473e7fcf8b368f150147596",
+        "manifest.yaml": "d9cff3ed855a360b124d0eb3759c99dfaf31391a70f7b2f5c33396cd17297057",
         "module.md": "0e63ed0a61124e50932cac7fc142998dcfb6808181e4ea8cc3c862c2d13f4c78"
       },
       "manifest_schema": 2,
       "min_daemon_version": "0.1.58",
-      "version": "0.2.0"
-    },
-    "verge_labs/google_people_oauth": {
-      "auth_scheme": "oauth2_user",
-      "description": "Look up the people in your Google Contacts \u2014 family, neighbours, the plumber, the kids' school. Returns names, email addresses, and phone numbers. Read-only.",
-      "display_name": "Google Contacts",
-      "files": {
-        "manifest.yaml": "41426671b6a71c13359d2845d4facbab7948aa91e017f9eb4c63b54d166ac366",
-        "module.md": "f96d901586934fc4e088805e03aadf035c3b351512db13beb55a2decccb8015b"
-      },
-      "manifest_schema": 2,
-      "min_daemon_version": "0.1.58",
-      "version": "0.3.0"
+      "version": "0.2.1"
     },
     "verge_labs/home_assistant": {
       "description": "The connection to your Home Assistant: its address and an access token, shared by every Home Assistant add-on. On its own it can read the house's state; its add-ons (Lights, Climate, Locks, Covers, Media, Announce, Music Assistant) choose\u2026",
