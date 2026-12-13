@@ -69,7 +69,7 @@
       ],
       "display_name": "Flava Flave",
       "files": {
-        "blueprint.yaml": "39b719e8c8351a1d680b4a92cbea70a42be157c5323bbf8db474a012d1ca4b6e"
+        "blueprint.yaml": "2058c016031f303dfb3eeeebf3cd6d66809ddbc409ae44141c701624e8957c35"
       },
       "format": 5,
       "kind": "agent",
@@ -81,7 +81,7 @@
         "hype",
         "celebration"
       ],
-      "version": "1.2.0"
+      "version": "1.3.0"
     },
     "sourcecmd/gusto": {
       "apps": [
@@ -260,6 +260,6 @@
       "version": "1.1.0"
     }
   },
-  "catalog_version": "2026.12.09.1",
+  "catalog_version": "2026.12.12",
   "schema": 1
 }
