@@ -178,7 +178,7 @@
       ],
       "display_name": "Rally",
       "files": {
-        "blueprint.yaml": "6e98035ac6ea131ea046981b3a8ba494885e223342caad4944569f251ed1833b"
+        "blueprint.yaml": "afa057891a9a676a3d2269f34927b1648d5307e2af5391b5762211c88408641d"
       },
       "format": 6,
       "kind": "agent",
@@ -192,7 +192,7 @@
         "squash",
         "pickleball"
       ],
-      "version": "1.2.0"
+      "version": "1.3.0"
     },
     "sourcecmd/rare-earths-guy": {
       "apps": [
@@ -260,6 +260,6 @@
       "version": "1.2.0"
     }
   },
-  "catalog_version": "2026.12.14",
+  "catalog_version": "2026.12.14.1",
   "schema": 1
 }
