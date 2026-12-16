@@ -135,7 +135,7 @@
       ],
       "display_name": "Nixie",
       "files": {
-        "blueprint.yaml": "e175c2591e08ba320158b7949747c225c00d99a3b125d04ce49f3bb02f18d060"
+        "blueprint.yaml": "2ee7c3aeeba9fa4e36c5966717d1160d4e9d8f377e2ef2a1543fd4bc60eab2c8"
       },
       "format": 6,
       "kind": "agent",
@@ -147,7 +147,7 @@
         "nixplay",
         "family"
       ],
-      "version": "1.3.3"
+      "version": "1.3.4"
     },
     "sourcecmd/petey-j": {
       "apps": [
@@ -260,6 +260,6 @@
       "version": "1.2.0"
     }
   },
-  "catalog_version": "2026.12.16.2",
+  "catalog_version": "2026.12.16.3",
   "schema": 1
 }
