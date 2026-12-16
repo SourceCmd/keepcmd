@@ -1,7 +1,7 @@
 kind: agent
 format: 6
 id: sourcecmd/nixie
-version: 1.3.0
+version: 1.3.1
 min_keep_version: 0.1.66
 display_name: Nixie
 summary: Looks after your Nixplay frames and your family's. Ask in a chat to send a photo to Grandma's frame, put the holiday photos on the kitchen frame, or see what's showing, and Nixie does it once you approve.
@@ -91,7 +91,9 @@ personal_hints:
 
 runs_on:
   harnesses: [claude-code, codex, pi]
-  model: economical
+  model: capable
+  prefer_models:
+    claude-code: [claude-sonnet-5-5]
 
 modules:
   - module: sourcecmd/directory
