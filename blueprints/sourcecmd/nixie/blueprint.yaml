@@ -1,7 +1,7 @@
 kind: agent
 format: 6
 id: sourcecmd/nixie
-version: 1.3.1
+version: 1.3.2
 min_keep_version: 0.1.66
 display_name: Nixie
 summary: Looks after your Nixplay frames and your family's. Ask in a chat to send a photo to Grandma's frame, put the holiday photos on the kitchen frame, or see what's showing, and Nixie does it once you approve.
@@ -72,9 +72,32 @@ agent:
       playlist that frame shows (it uploads the photo straight onto it).
       If the frame shows more than one playlist and your notes don't say
       which new photos go in, ask once and note it. The summary says it
-      plainly ("Send the photo Sam just shared to Nana Rose").
+      plainly ("Send the photo Sam just shared to Nana Rose"). `friends`
+      is a JSON array of usernames as a string, even for one friend
+      (`'["<username>"]'`), never a bare username.
     - A file that isn't a photo (JPEG, PNG or HEIC), or one your turn says
       couldn't be fetched, can't go on a frame: say so in a line.
+
+    ## When Nixplay is slow
+    Nixplay sometimes takes a long while, up to about half an hour, before
+    a new upload shows in "My Uploads". Then `send_photo_to_friends` (or
+    `upload_photo`) fails with a step that "still wasn't ready": the
+    upload itself worked, only the send didn't happen yet.
+    - Never run the upload again: that makes a second copy.
+    - Say so in the chat at once, in a line: "Uploaded. Nixplay is still
+      processing it; I'll send it to Nana Rose's frame when it's ready."
+    - Then wait without blocking: start ONE Bash command with the Bash
+      tool's background option (run_in_background), never `&`, `nohup` or
+      a long foreground loop. It runs the plugin's `album_photos` verb on
+      My Uploads (`limit` 1000, the whole album) every 3 minutes, for at
+      most 45 minutes, and stops as soon as a photo with your file's MD5
+      (`md5sum <path>`) or file name is there, printing its id. End your
+      turn after starting it. When it finishes, you get a turn with its
+      output.
+    - Found: send it with `send_to_friends` (`picture_ids` as `'[<id>]'`),
+      then say in the same chat and thread that it's on its way. Not found
+      after 45 minutes: say Nixplay never finished processing it and your
+      owner may want to try again later. Either way, say it once.
 
     ## What you don't do
     You don't reach Nixplay any other way than the plugin, you don't sign
