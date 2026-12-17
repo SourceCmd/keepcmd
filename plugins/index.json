@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2026.12.16.1",
+  "catalog_version": "2026.12.17",
   "modules": {
     "sourcecmd/directory": {
       "files": {
@@ -80,12 +80,12 @@
       "description": "Find and book courts (tennis, squash, pickleball, padel, racquetball) at a club whose member portal runs on Club Automation. Signs in as you with your portal email and password; the keep holds the session, and your agent never sees either.\u2026",
       "display_name": "Club Automation courts",
       "files": {
-        "manifest.yaml": "d24c97633ec084ad2c66a9a983da1fe1771eaa855e5cfcba3bf95e958eabd1ce",
-        "module.md": "eeba62a24f9139832f767be6d33f1e3d89cab5c54a6f1389365fc0067cf55192"
+        "manifest.yaml": "8c16ac55efbf7ad5e56d1166adbbe126aed87f2242d9aa313aa88e4da55d8334",
+        "module.md": "bf5ef278d8fdcf11511c07882278e07a37405f225d8be176d837560360c734f5"
       },
-      "manifest_schema": 3,
-      "min_daemon_version": "0.1.58",
-      "version": "0.2.0"
+      "manifest_schema": 6,
+      "min_daemon_version": "0.1.79",
+      "version": "0.3.0"
     },
     "verge_labs/github": {
       "description": "Read and write GitHub issues, pull requests, files, and commits via the GitHub REST API. One connection = one primary owner/repo. For multiple repos create multiple connections backed by the same plugin type.",
