@@ -1,0 +1,67 @@
+plugin_slug: verge_labs/home_assistant_locks
+namespace: verge_labs
+author: Verge Labs
+display_name: Locks (Home Assistant)
+description: |
+  Lock and unlock smart locks on the Home Assistant connection. Both ask
+  the household every time by default.
+version: 1.0.0
+manifest_schema: 5
+# 0.1.59 is the first Keep Cmd with base plugins and add-ons (D-474 phase 6).
+min_daemon_version: "0.1.59"
+
+# An add-on: it runs on the Home Assistant connection (its address and
+# token) and is granted on its own. It shows only when the house has
+# a lock.
+extends: verge_labs/home_assistant
+when_has: [ha.lock]
+
+verbs:
+  - name: lock
+    description: |
+      Lock a smart lock (lock.front_door).
+    effect: change
+    grant_categories: [write, locks]
+    args:
+      entity_id:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/lock/lock"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}"}
+      response:
+        success_status: [200]
+
+  - name: unlock
+    description: |
+      Unlock a smart lock.
+    effect: change
+    grant_categories: [write, locks]
+    args:
+      entity_id:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/lock/unlock"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}"}
+      response:
+        success_status: [200]
+
+default_rules:
+  - action: external_resource.verge_labs/home_assistant_locks.lock
+    decision: ask
+  # Unlocking is the classic "are you sure?": always ask.
+  - action: external_resource.verge_labs/home_assistant_locks.unlock
+    decision: ask

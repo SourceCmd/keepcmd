@@ -1,0 +1,76 @@
+plugin_slug: verge_labs/home_assistant_climate
+namespace: verge_labs
+author: Verge Labs
+display_name: Climate (Home Assistant)
+description: |
+  Set thermostats' target temperature and mode on the Home Assistant
+  connection.
+version: 1.0.0
+manifest_schema: 5
+# 0.1.59 is the first Keep Cmd with base plugins and add-ons (D-474 phase 6).
+min_daemon_version: "0.1.59"
+
+# An add-on: it runs on the Home Assistant connection (its address and
+# token) and is granted on its own. It shows only when the house has
+# a thermostat.
+extends: verge_labs/home_assistant
+when_has: [ha.climate]
+
+verbs:
+  - name: set_temperature
+    description: |
+      Set a thermostat's target temperature (climate.living_room), in the
+      house's own unit.
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+      temperature:
+        type: number
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/climate/set_temperature"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}", "temperature": "{{json_string(args.temperature)}}"}
+      response:
+        success_status: [200]
+
+  - name: set_hvac_mode
+    description: |
+      Set a thermostat's mode: one of the modes its hvac_modes attribute
+      lists (heat, cool, heat_cool, auto, off, ...).
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+      hvac_mode:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/climate/set_hvac_mode"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}", "hvac_mode": "{{json_string(args.hvac_mode)}}"}
+      response:
+        success_status: [200]
+
+default_rules:
+  # A target temperature is easy to set back.
+  - action: external_resource.verge_labs/home_assistant_climate.set_temperature
+    decision: allow
+  # Switching heating or cooling off (or on) is a bigger change: ask.
+  - action: external_resource.verge_labs/home_assistant_climate.set_hvac_mode
+    decision: ask

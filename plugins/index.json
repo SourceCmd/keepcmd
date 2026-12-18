@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2026.12.17",
+  "catalog_version": "2026.12.17.1",
   "modules": {
     "sourcecmd/directory": {
       "files": {
@@ -80,12 +80,34 @@
       "description": "Find and book courts (tennis, squash, pickleball, padel, racquetball) at a club whose member portal runs on Club Automation. Signs in as you with your portal email and password; the keep holds the session, and your agent never sees either.\u2026",
       "display_name": "Club Automation courts",
       "files": {
-        "manifest.yaml": "8c16ac55efbf7ad5e56d1166adbbe126aed87f2242d9aa313aa88e4da55d8334",
-        "module.md": "bf5ef278d8fdcf11511c07882278e07a37405f225d8be176d837560360c734f5"
+        "manifest.yaml": "a2f875c53eff78138d2eb0161ff7b73d20eaef1cfe87abbb2b07ae3655869514",
+        "module.md": "73138a44c77be0b8e401d01ea6dc54a1cbaffe8c1d7f7040bd9bc9370887c636"
       },
-      "manifest_schema": 6,
-      "min_daemon_version": "0.1.79",
-      "version": "0.3.0"
+      "manifest_schema": 7,
+      "min_daemon_version": "0.1.81",
+      "previous": [
+        {
+          "version": "0.3.0",
+          "manifest_sha256": "8c16ac55efbf7ad5e56d1166adbbe126aed87f2242d9aa313aa88e4da55d8334"
+        },
+        {
+          "version": "0.2.0",
+          "manifest_sha256": "d24c97633ec084ad2c66a9a983da1fe1771eaa855e5cfcba3bf95e958eabd1ce"
+        },
+        {
+          "version": "0.1.4",
+          "manifest_sha256": "cdc601d6c0d6d102434295564046105c5c8373fddfdb155e89117adea19820d4"
+        },
+        {
+          "version": "0.1.3",
+          "manifest_sha256": "848e8fc0ba784022c716f79371d86a8613ca36e5caa6fb68ca9738a08bc1f2b5"
+        },
+        {
+          "version": "0.1.2",
+          "manifest_sha256": "f3eba445897ad49049a2dda45d14a09b46c43e5fd04031274b0507857acb0960"
+        }
+      ],
+      "version": "0.4.0"
     },
     "verge_labs/github": {
       "description": "Read and write GitHub issues, pull requests, files, and commits via the GitHub REST API. One connection = one primary owner/repo. For multiple repos create multiple connections backed by the same plugin type.",
@@ -96,6 +118,12 @@
       },
       "manifest_schema": 2,
       "min_daemon_version": "0.1.58",
+      "previous": [
+        {
+          "version": "0.1.4",
+          "manifest_sha256": "301597de73106fd91a9b62e4afb44d7596ede4cc1f25a1bd7073c863925181f8"
+        }
+      ],
       "version": "0.2.0"
     },
     "verge_labs/google_calendar": {
@@ -108,6 +136,16 @@
       },
       "manifest_schema": 2,
       "min_daemon_version": "0.1.58",
+      "previous": [
+        {
+          "version": "0.2.0",
+          "manifest_sha256": "f957d9486105c55c26ea51d75d50f6ca9466729fa977f091b5b808bbc807fc43"
+        },
+        {
+          "version": "0.1.1",
+          "manifest_sha256": "367c7ef85ea96d93c342f97e519a518f26d5fa68b00e162c2786a2c72467ad35"
+        }
+      ],
       "version": "0.2.1"
     },
     "verge_labs/google_drive": {
@@ -120,6 +158,16 @@
       },
       "manifest_schema": 2,
       "min_daemon_version": "0.1.58",
+      "previous": [
+        {
+          "version": "0.2.0",
+          "manifest_sha256": "26d1a07eb6cb6d23299bb0902da92822e75d0ba93b082a173bfdcca35c912d4a"
+        },
+        {
+          "version": "0.1.4",
+          "manifest_sha256": "3f5a89c1b884221b533171e3d07e5cb2ce6a8ce80efeea7142d55196deb6c7d5"
+        }
+      ],
       "version": "0.2.1"
     },
     "verge_labs/google_people": {
@@ -132,6 +180,16 @@
       },
       "manifest_schema": 2,
       "min_daemon_version": "0.1.58",
+      "previous": [
+        {
+          "version": "0.2.0",
+          "manifest_sha256": "045c732c8704dc34a81a66c94ded4f8e26cdb640a473e7fcf8b368f150147596"
+        },
+        {
+          "version": "0.1.1",
+          "manifest_sha256": "71916be04b74121de69df671237f70dd83f90685bdcf758973486be2af39b63f"
+        }
+      ],
       "version": "0.2.1"
     },
     "verge_labs/home_assistant": {
@@ -143,6 +201,16 @@
       },
       "manifest_schema": 5,
       "min_daemon_version": "0.1.59",
+      "previous": [
+        {
+          "version": "0.6.0",
+          "manifest_sha256": "274690c3f9bf8e25718817f8c0ac381cbed2e3c165798083b7d5d070f3a6b808"
+        },
+        {
+          "version": "0.5.0",
+          "manifest_sha256": "decd2ea67746e033d1c1b14a6e89962f69e4a1fbcdbf119e3ae4ed5d154d491f"
+        }
+      ],
       "role": "base",
       "version": "1.0.0"
     },
@@ -249,6 +317,16 @@
       },
       "manifest_schema": 5,
       "min_daemon_version": "0.1.59",
+      "previous": [
+        {
+          "version": "0.2.0",
+          "manifest_sha256": "73148079c8c078be7ab91102c53067b343178e3da6304e5ef6cf0559ccf98073"
+        },
+        {
+          "version": "0.1.0",
+          "manifest_sha256": "96beba09d4b5cfb5546e515df033fce1072357b57485d25fcfce1d39a0ccd91c"
+        }
+      ],
       "version": "1.0.0",
       "when_has": [
         "ha.music_assistant"
@@ -264,6 +342,28 @@
       },
       "manifest_schema": 4,
       "min_daemon_version": "0.1.58",
+      "previous": [
+        {
+          "version": "0.3.1",
+          "manifest_sha256": "7ff978e335e0fabb2c90ec4ee1eba5d05a1a8035fb806938e0a0abb48b98b93a"
+        },
+        {
+          "version": "0.3.0",
+          "manifest_sha256": "1a8b113fd459b885cb03017d9f231397bdc8c0f164a408bed069ca81d609ea14"
+        },
+        {
+          "version": "0.2.2",
+          "manifest_sha256": "7e6aa38ab6505312d28206687a90888093f133bd28e57045bb0542677ef571e9"
+        },
+        {
+          "version": "0.2.1",
+          "manifest_sha256": "861309b571835f5380eb5dea332eea3b1d37d6557455ecbc62cc738e438b8f98"
+        },
+        {
+          "version": "0.2.0",
+          "manifest_sha256": "3d0dd0fe622b999a14a0aa1b997db79152ece7eac0691b4be10ad6f446200b51"
+        }
+      ],
       "version": "0.3.2"
     },
     "verge_labs/sonos": {
@@ -276,6 +376,12 @@
       },
       "manifest_schema": 2,
       "min_daemon_version": "0.1.58",
+      "previous": [
+        {
+          "version": "0.1.0",
+          "manifest_sha256": "056d2a684f4649ac55cb25e9230f5b39d869bf7ccf3d5cf259bd6478c39846e1"
+        }
+      ],
       "version": "0.2.0"
     },
     "verge_labs/spotify": {
@@ -288,6 +394,12 @@
       },
       "manifest_schema": 2,
       "min_daemon_version": "0.1.58",
+      "previous": [
+        {
+          "version": "0.2.0",
+          "manifest_sha256": "49929264164521e2d5081f14dd90693482f9046c47ad27ce7baf2c2e3f2a699d"
+        }
+      ],
       "version": "0.3.0"
     }
   },

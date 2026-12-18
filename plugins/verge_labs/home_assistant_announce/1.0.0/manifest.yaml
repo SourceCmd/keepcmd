@@ -1,0 +1,78 @@
+plugin_slug: verge_labs/home_assistant_announce
+namespace: verge_labs
+author: Verge Labs
+display_name: Announce (Home Assistant)
+description: |
+  Speak out loud on the house's voice satellites, and listen for the
+  reply, on the Home Assistant connection. Voice replies to someone who
+  spoke to a satellite go through this add-on.
+version: 1.0.0
+manifest_schema: 5
+# 0.1.59 is the first Keep Cmd with base plugins and add-ons (D-474 phase 6).
+min_daemon_version: "0.1.59"
+
+# An add-on: it runs on the Home Assistant connection (its address and
+# token) and is granted on its own. It shows only when the house has
+# a voice satellite.
+extends: verge_labs/home_assistant
+when_has: [ha.assist_satellite]
+
+verbs:
+  - name: announce
+    description: |
+      Speak a message on a voice satellite (assist_satellite.kitchen).
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+      message:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/assist_satellite/announce"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}", "message": "{{json_string(args.message)}}"}
+      response:
+        success_status: [200]
+
+  - name: start_conversation
+    description: |
+      Speak a message on a voice satellite and then listen for the reply,
+      with no wake word: for a question that expects an answer.
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+      message:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/assist_satellite/start_conversation"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}", "start_message": "{{json_string(args.message)}}"}
+      response:
+        success_status: [200]
+
+default_rules:
+  # Speaking the answer back through a satellite is the voice track's
+  # whole point.
+  - action: external_resource.verge_labs/home_assistant_announce.announce
+    decision: allow
+  # Only ever used to listen for a follow-up to someone who just spoke;
+  # an ask on each round would defeat it.
+  - action: external_resource.verge_labs/home_assistant_announce.start_conversation
+    decision: allow

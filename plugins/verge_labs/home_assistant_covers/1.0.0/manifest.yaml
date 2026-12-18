@@ -1,0 +1,118 @@
+plugin_slug: verge_labs/home_assistant_covers
+namespace: verge_labs
+author: Verge Labs
+display_name: Covers (Home Assistant)
+description: |
+  Open, close and stop blinds, shades, curtains and garage doors on the
+  Home Assistant connection.
+version: 1.0.0
+manifest_schema: 5
+# 0.1.59 is the first Keep Cmd with base plugins and add-ons (D-474 phase 6).
+min_daemon_version: "0.1.59"
+
+# An add-on: it runs on the Home Assistant connection (its address and
+# token) and is granted on its own. It shows only when the house has
+# a cover (a blind, shade, curtain or garage door).
+extends: verge_labs/home_assistant
+when_has: [ha.cover]
+
+verbs:
+  - name: open_cover
+    description: |
+      Open a cover (cover.living_room_blinds, cover.garage_door).
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/cover/open_cover"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}"}
+      response:
+        success_status: [200]
+
+  - name: close_cover
+    description: |
+      Close a cover.
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/cover/close_cover"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}"}
+      response:
+        success_status: [200]
+
+  - name: stop_cover
+    description: |
+      Stop a cover that is moving.
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/cover/stop_cover"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}"}
+      response:
+        success_status: [200]
+
+  - name: set_cover_position
+    description: |
+      Move a cover to a position from 0 (closed) to 100 (open).
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+      position:
+        type: integer
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/cover/set_cover_position"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}", "position": "{{json_string(args.position)}}"}
+      response:
+        success_status: [200]
+
+default_rules:
+  # A cover may be a garage door: opening or closing one asks until the
+  # household widens it for its blinds.
+  - action: external_resource.verge_labs/home_assistant_covers.open_cover
+    decision: ask
+  - action: external_resource.verge_labs/home_assistant_covers.close_cover
+    decision: ask
+  - action: external_resource.verge_labs/home_assistant_covers.set_cover_position
+    decision: ask
+  # Stopping something that moves is always safe.
+  - action: external_resource.verge_labs/home_assistant_covers.stop_cover
+    decision: allow

@@ -1,0 +1,122 @@
+plugin_slug: verge_labs/home_assistant_lights
+namespace: verge_labs
+author: Verge Labs
+display_name: Lights (Home Assistant)
+description: |
+  Turn lights, switches and fans on and off, dim lights, and activate
+  the scenes the household set up, on the Home Assistant connection.
+version: 1.0.0
+manifest_schema: 5
+# 0.1.59 is the first Keep Cmd with base plugins and add-ons (D-474 phase 6).
+min_daemon_version: "0.1.59"
+
+# An add-on: it runs on the Home Assistant connection (its address and
+# token) and is granted on its own. It shows only when the house has
+# a light, switch, fan or scene.
+extends: verge_labs/home_assistant
+when_has: [ha.light, ha.switch, ha.fan, ha.scene]
+
+verbs:
+  - name: turn_on
+    description: |
+      Turn on a light, switch or fan (light.kitchen, switch.porch).
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/{{before_dot(args.entity_id)}}/turn_on"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}"}
+      response:
+        success_status: [200]
+
+  - name: turn_off
+    description: |
+      Turn off a light, switch or fan.
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/{{before_dot(args.entity_id)}}/turn_off"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}"}
+      response:
+        success_status: [200]
+
+  - name: set_brightness
+    description: |
+      Turn a light on at a brightness: brightness_pct from 1 to 100.
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+      brightness_pct:
+        type: integer
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/light/turn_on"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}", "brightness_pct": "{{json_string(args.brightness_pct)}}"}
+      response:
+        success_status: [200]
+
+  - name: set_scene
+    description: |
+      Activate a scene the household made (scene.movie_night).
+    effect: change
+    grant_categories: [write, scenes]
+    args:
+      entity_id:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/scene/turn_on"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}"}
+      response:
+        success_status: [200]
+
+default_rules:
+  # Lights are pre-approved; a switch or a fan might be a heater or a pump,
+  # so those ask.
+  - action: external_resource.verge_labs/home_assistant_lights.turn_on
+    decision: allow
+    when:
+      entity_kind: ha.light
+  - action: external_resource.verge_labs/home_assistant_lights.turn_off
+    decision: allow
+    when:
+      entity_kind: ha.light
+  - action: external_resource.verge_labs/home_assistant_lights.set_brightness
+    decision: allow
+  # Scenes are the household's own curated setups.
+  - action: external_resource.verge_labs/home_assistant_lights.set_scene
+    decision: allow

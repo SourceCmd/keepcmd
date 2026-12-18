@@ -1,0 +1,212 @@
+plugin_slug: verge_labs/home_assistant_media
+namespace: verge_labs
+author: Verge Labs
+display_name: Media (Home Assistant)
+description: |
+  Play, pause, skip, set the volume of and turn off the house's media
+  players (TVs, speakers) on the Home Assistant connection.
+version: 1.0.0
+manifest_schema: 5
+# 0.1.59 is the first Keep Cmd with base plugins and add-ons (D-474 phase 6).
+min_daemon_version: "0.1.59"
+
+# An add-on: it runs on the Home Assistant connection (its address and
+# token) and is granted on its own. It shows only when the house has
+# a media player.
+extends: verge_labs/home_assistant
+when_has: [ha.media_player]
+
+verbs:
+  - name: play
+    description: |
+      Resume playback on a media player (media_player.living_room).
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/media_player/media_play"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}"}
+      response:
+        success_status: [200]
+
+  - name: pause
+    description: |
+      Pause a media player.
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/media_player/media_pause"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}"}
+      response:
+        success_status: [200]
+
+  - name: next_track
+    description: |
+      Skip to the next track.
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/media_player/media_next_track"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}"}
+      response:
+        success_status: [200]
+
+  - name: previous_track
+    description: |
+      Go back to the previous track.
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/media_player/media_previous_track"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}"}
+      response:
+        success_status: [200]
+
+  - name: set_volume
+    description: |
+      Set the volume: volume_level from 0.0 to 1.0.
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+      volume_level:
+        type: number
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/media_player/volume_set"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}", "volume_level": "{{json_string(args.volume_level)}}"}
+      response:
+        success_status: [200]
+
+  - name: set_mute
+    description: |
+      Mute or unmute: is_volume_muted true or false.
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+      is_volume_muted:
+        type: boolean
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/media_player/volume_mute"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}", "is_volume_muted": "{{json_string(args.is_volume_muted)}}"}
+      response:
+        success_status: [200]
+
+  - name: turn_on
+    description: |
+      Turn a media player on.
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/media_player/turn_on"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}"}
+      response:
+        success_status: [200]
+
+  - name: turn_off
+    description: |
+      Turn a media player off.
+    effect: change
+    grant_categories: [write, control]
+    args:
+      entity_id:
+        type: string
+        required: true
+    output: json
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/media_player/turn_off"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}"}
+      response:
+        success_status: [200]
+
+default_rules:
+  # Audible the moment it happens, and anyone in the room can undo it by
+  # hand.
+  - action: external_resource.verge_labs/home_assistant_media.play
+    decision: allow
+  - action: external_resource.verge_labs/home_assistant_media.pause
+    decision: allow
+  - action: external_resource.verge_labs/home_assistant_media.next_track
+    decision: allow
+  - action: external_resource.verge_labs/home_assistant_media.previous_track
+    decision: allow
+  - action: external_resource.verge_labs/home_assistant_media.set_volume
+    decision: allow
+  - action: external_resource.verge_labs/home_assistant_media.set_mute
+    decision: allow
+  - action: external_resource.verge_labs/home_assistant_media.turn_on
+    decision: allow
+  - action: external_resource.verge_labs/home_assistant_media.turn_off
+    decision: allow
