@@ -1,0 +1,706 @@
+plugin_slug: verge_labs/nixplay
+namespace: verge_labs
+author: Verge Labs
+display_name: Nixplay frames
+description: |
+  Your Nixplay digital photo frames: see your frames, playlists, albums and
+  Nixplay friends; put playlists on your frames; build and tidy playlists;
+  and send photos to friends' frames (a grandparent's, say). Signs in as you
+  with your Nixplay username (or email) and password; the keep holds the
+  session, and your agent never sees either. Nixplay has no public API: this
+  uses the one its own web app uses, and may need an update when Nixplay
+  changes it.
+version: 0.4.2
+# The plugin verb contract's schema (D-539..D-545): every verb says its
+# label and what it returns, its arguments are typed, and hosts bounds
+# where any request goes.
+manifest_schema: 7
+# Keep Cmd 0.1.82 is the first release that reads manifest_schema 7 with
+# JSON field paths in returns and arguments encoded where they sit in a
+# url (C6). An older Keep refuses the plugin plainly and keeps the version
+# it has.
+min_daemon_version: "0.1.82"
+auth_scheme: none
+
+# Every request, sign-in included, goes only to Nixplay's API. An upload's
+# bytes go to the upload host below, named by Nixplay's own answer.
+hosts: ["api.nixplay.com"]
+
+config_schema:
+  type: object
+  properties: {}
+
+credentials:
+  - name: username
+    description: The username or email you sign in to Nixplay with.
+    secret: false
+  - name: password
+    description: Your Nixplay password.
+    secret: true
+    wizard_guide: |
+      The password you use at app.nixplay.com. It is sealed on your keep,
+      and your agents never see it.
+    wizard_link: https://app.nixplay.com/
+    wizard_link_label: Nixplay
+
+session:
+  hosts: ["api.nixplay.com"]
+  sign_in:
+    # Answers {"valid":true,"success":true,...} and sets prod.session.id and
+    # prod.csrftoken on .nixplay.com. Every change echoes the CSRF cookie as
+    # X-CSRFToken.
+    - name: login
+      method: POST
+      url: "https://api.nixplay.com/www-login/"
+      headers:
+        Origin: "https://app.nixplay.com"
+        Referer: "https://app.nixplay.com/"
+      form:
+        email: "{{credentials.username}}"
+        password: "{{credentials.password}}"
+      success:
+        status: [200]
+        body_regex: '"success":\s*true'
+      capture:
+        csrf: { from: cookie, name: prod.csrftoken }
+  # Signed out, the /v3 routes answer 403 {"error":{"message":"Invalid
+  # user"}} and the older routes redirect to /?next=<path>.
+  expired_when:
+    status: [401, 403]
+    location_regex: '\?next='
+    body_regex: 'Invalid user'
+  idle_minutes: 30
+
+# Where an upload's bytes go: the signed S3 form the upload answer names.
+# No session cookie, CSRF token or credential is ever sent here.
+upload_hosts: ["nixplay-prod-upload.s3.amazonaws.com"]
+
+x-headers: &headers
+  Origin: "https://app.nixplay.com"
+  Referer: "https://app.nixplay.com/"
+  Accept: "application/json"
+  X-CSRFToken: "{{session.csrf}}"
+
+x-json-headers: &json_headers
+  <<: *headers
+  Content-Type: application/json
+
+# Argument shapes. Nixplay's ids are positive numbers; a playlist's
+# name goes into a JSON body as it is, so it may hold no double quote,
+# backslash or control character.
+x-id: &id { type: integer, required: true, min: 1 }
+x-name: &name { type: string, required: true, max_len: 100, pattern: '^[^"\\\x00-\x1f]+$' }
+x-summary: &summary { type: summary, required: true }
+x-photo: &photo { type: file, required: true, accept: [image/jpeg, image/png], max_bytes: 26214400 }
+x-friends: &friends { type: string, required: true, max_len: 2000, pattern: '^\[\s*"[^"\\]+"(\s*,\s*"[^"\\]+")*\s*\]$' }
+
+verbs:
+  # ---- Reads ---------------------------------------------------------------
+
+  - name: list_frames
+    label: See your frames
+    description: |
+      Your own frames: id (frame_pk for put_playlist_on_frame), name,
+      location, model, time zone, free space, and playlists (the ids of the
+      playlists it shows). A friend's frame isn't listed here: reach it with
+      send_to_friends.
+    effect: read
+    grant_categories: [read]
+    returns: [id, name, location, model, timezone, spaceFree, playlists.id]
+    output: json
+    http:
+      method: GET
+      url: "https://api.nixplay.com/v3/frames"
+      headers: *headers
+
+  - name: frame_status
+    label: Check whether your frames are online
+    description: |
+      Whether each of your frames is online now (connected), and when it
+      was last seen and last connected (milliseconds since 1970). framePk
+      is the frame's id from list_frames.
+    effect: read
+    grant_categories: [read]
+    returns: [framePk, connected, lastSeen, lastConnected]
+    output: json
+    http:
+      method: GET
+      url: "https://api.nixplay.com/v3/frame/online-status/"
+      headers: *headers
+      response:
+        output: $.frames
+
+  - name: frame_settings
+    label: See a frame's settings
+    description: |
+      One frame's settings (sleep schedule, brightness, how slides play), by
+      its id from list_frames, in two groups: frame (sleep schedule,
+      brightness, volume) and slideshow (how slides play). Read-only: this
+      plugin doesn't change them.
+    effect: read
+    grant_categories: [read]
+    returns: [frame, slideshow]
+    args:
+      frame_pk: *id
+    output: json
+    http:
+      method: GET
+      url: "https://api.nixplay.com/v3/frame/settings/?frame_pk={{args.frame_pk}}"
+      headers: *headers
+
+  - name: list_friends
+    label: See who you can send photos to
+    description: |
+      Your Nixplay friends: username (what send_to_friends takes), fullName
+      (the name you gave them, e.g. "Nana Rose"), type (self, friend,
+      sent-request, received-request), and albumId: the album where photos
+      they send you land. Only type "friend" can be sent to.
+    effect: read
+    grant_categories: [read]
+    returns: [username, fullName, type, albumId]
+    output: json
+    http:
+      method: GET
+      url: "https://api.nixplay.com/v3/friends"
+      headers: *headers
+      response:
+        output: $.friends
+
+  - name: list_playlists
+    label: See your playlists
+    description: |
+      Your playlists: id, name, picture_count, type, on_frames (pk and
+      name of the frames showing it), sharing (owned is false for a
+      playlist someone shared with you; contributors; absent on a
+      playlist that's only yours) and giftId.
+    effect: read
+    grant_categories: [read]
+    returns: [id, name, picture_count, type, on_frames.pk, on_frames.name, sharing.owned, sharing.contributors, giftId]
+    output: json
+    http:
+      method: GET
+      url: "https://api.nixplay.com/v3/playlists"
+      headers: *headers
+
+  - name: playlist_slides
+    label: See a playlist's photos
+    description: |
+      A page of a playlist's slides, in order: playlistItemId (what
+      remove_from_playlist takes), dbId (the photo's picture id), filename,
+      caption and mediaType, under slides. size up to 100; offset from 0.
+      hasNext says whether there's more; pictureCount is the total.
+    effect: read
+    grant_categories: [read]
+    returns: [slides.playlistItemId, slides.dbId, slides.filename, slides.caption, slides.mediaType, hasNext, offset, pictureCount]
+    args:
+      playlist_id: *id
+      size: { type: integer, min: 1, max: 100 }
+      offset: { type: integer, min: 0 }
+    output: json
+    http:
+      method: GET
+      url: "https://api.nixplay.com/v3/playlists/{{args.playlist_id}}/slides?size={{args.size || \"50\"}}&offset={{args.offset || \"0\"}}"
+      headers: *headers
+
+  - name: list_albums
+    label: See your albums
+    description: |
+      Your albums, where photos are stored (a playlist only points at
+      them): id, title, photo_count. With no args you get kind "email":
+      your uploads (the album titled "My Uploads") and what friends sent
+      you, one album each. kind "web" holds albums made on the web. kind
+      takes only "email" or "web", never an album's title.
+    effect: read
+    grant_categories: [read]
+    returns: [id, title, photo_count]
+    args:
+      kind: { type: enum, values: [email, web] }
+    output: json
+    http:
+      method: GET
+      url: "https://api.nixplay.com/v2/albums/{{args.kind || \"email\"}}/json/"
+      headers: *headers
+
+  - name: album_photos
+    label: See an album's photos
+    description: |
+      A page of an album's photos: id (the picture id that add_to_playlist
+      and send_to_friends take), filename, md5 and caption. page from 1,
+      limit up to 1000 (1000 reads a whole album in one page).
+    effect: read
+    grant_categories: [read]
+    returns: [id, filename, md5, caption]
+    args:
+      album_id: *id
+      page: { type: integer, min: 1 }
+      limit: { type: integer, min: 1, max: 1000 }
+    output: json
+    http:
+      method: GET
+      url: "https://api.nixplay.com/album/{{args.album_id}}/pictures/json/?page={{args.page || \"1\"}}&limit={{args.limit || \"50\"}}"
+      headers: *headers
+      response:
+        output: $.photos
+
+  # ---- Sending -------------------------------------------------------------
+
+  - name: send_to_friends
+    label: Send photos to friends' frames
+    description: |
+      Send photos you already have to one or more friends' frames. friends:
+      a JSON array of usernames from list_friends, as a string
+      ('["nana@example.com"]'); picture_ids: a JSON array of picture ids,
+      as a string ('[123456]'). Each friend's own Nixplay settings decide
+      which of their playlists (and so which frame) the photos land on.
+      summary: what goes to whom, in words; it's what your owner sees.
+    effect: send
+    grant_categories: [write]
+    returns: [text]
+    args:
+      summary: *summary
+      friends: *friends
+      picture_ids: { type: string, required: true, max_len: 2000, pattern: '^\[\s*[0-9]{1,20}(\s*,\s*[0-9]{1,20})*\s*\]$' }
+    output: json
+    http:
+      method: POST
+      url: "https://api.nixplay.com/v3/friend/photos/"
+      headers: *headers
+      form:
+        friends: "{{args.friends}}"
+        pictureIds: "{{args.picture_ids}}"
+
+  # ---- Photos from the chat -----------------------------------------------
+
+  - name: upload_photo
+    label: Upload a photo to an album
+    description: |
+      Upload a photo file from your folder (a path relative to it, such as
+      the chat-files/... path a chat message names) into one of your
+      albums, and answer its picture_id, which add_to_playlist and
+      send_to_friends take. album_id: your "My Uploads" album's id
+      (list_albums), where Nixplay's own app puts uploads. To put a photo
+      on one of your own frames, use upload_photo_to_playlist instead (one
+      step). JPEG or PNG, up to 25 MB. summary: which photo, in
+      words; it's what your owner sees.
+    effect: change
+    grant_categories: [write]
+    returns: [picture_id]
+    args:
+      summary: *summary
+      photo: *photo
+      album_id: *id
+    steps:
+      - name: receiver
+        method: POST
+        url: "https://api.nixplay.com/v3/upload/receivers/"
+        headers: *headers
+        form:
+          albumId: "{{args.album_id}}"
+          total: "1"
+        capture:
+          token: { from: body, jsonpath: "$.token" }
+      - name: prepare
+        method: POST
+        url: "https://api.nixplay.com/v3/photo/upload/"
+        headers: *headers
+        form:
+          uploadToken: "{{steps.receiver.token}}"
+          albumId: "{{args.album_id}}"
+          fileName: "{{args.photo.name}}"
+          fileType: "{{args.photo.mime}}"
+          fileSize: "{{args.photo.size}}"
+        capture:
+          s3_url: { from: body, jsonpath: "$.data.s3UploadUrl" }
+          key: { from: body, jsonpath: "$.data.key" }
+          acl: { from: body, jsonpath: "$.data.acl" }
+          policy: { from: body, jsonpath: "$.data.Policy" }
+          signature: { from: body, jsonpath: "$.data.Signature" }
+          access_key: { from: body, jsonpath: "$.data.AWSAccessKeyId" }
+          batch: { from: body, jsonpath: "$.data.batchUploadId" }
+      # The bytes go to S3 as a signed form, the file last; S3 answers 201.
+      - name: store
+        method: POST
+        url: "{{steps.prepare.s3_url}}"
+        multipart:
+          - { name: key, value: "{{steps.prepare.key}}" }
+          - { name: acl, value: "{{steps.prepare.acl}}" }
+          - { name: content-type, value: "{{args.photo.mime}}" }
+          - { name: x-amz-meta-batch-upload-id, value: "{{steps.prepare.batch}}" }
+          - { name: success_action_status, value: "201" }
+          - { name: AWSAccessKeyId, value: "{{steps.prepare.access_key}}" }
+          - { name: Policy, value: "{{steps.prepare.policy}}" }
+          - { name: Signature, value: "{{steps.prepare.signature}}" }
+          - { name: file, file: "{{args.photo}}" }
+        response:
+          success_status: [201]
+      # The photo shows up in the album a few seconds later; it's found by
+      # its MD5 (the album lists by date taken, so the whole album is read).
+      - name: find
+        method: GET
+        url: "https://api.nixplay.com/album/{{args.album_id}}/pictures/json/?page=1&limit=1000"
+        headers: *headers
+        capture:
+          picture_id: { from: body, find: { in: "$.photos", where: { md5: "{{args.photo.md5}}" }, take: id }, public: true }
+        repeat_until: { captures: true }
+    result:
+      picture_id: "{{steps.find.picture_id}}"
+      album_id: "{{args.album_id}}"
+
+  - name: upload_photo_to_playlist
+    label: Upload a photo to a playlist
+    description: |
+      Upload a photo file from your folder straight into one of your
+      playlists, in one step and one ask: a frame showing the playlist
+      picks it up at its next sync. Nixplay keeps the photo in your "My
+      Uploads" album, as its own app does. playlist_id: from list_frames or
+      list_playlists. uploads_album_id: your "My Uploads" album's id
+      (list_albums), where the new photo is looked for to answer its
+      picture_id. JPEG or PNG, up to 25 MB. summary: which photo on
+      which playlist, in words; it's what your owner sees.
+    effect: change
+    grant_categories: [write]
+    returns: [picture_id]
+    args:
+      summary: *summary
+      photo: *photo
+      playlist_id: *id
+      uploads_album_id: *id
+    steps:
+      - name: receiver
+        method: POST
+        url: "https://api.nixplay.com/v3/upload/receivers/"
+        headers: *headers
+        form:
+          playlistId: "{{args.playlist_id}}"
+          total: "1"
+        capture:
+          token: { from: body, jsonpath: "$.token" }
+      - name: prepare
+        method: POST
+        url: "https://api.nixplay.com/v3/photo/upload/"
+        headers: *headers
+        form:
+          uploadToken: "{{steps.receiver.token}}"
+          playlistId: "{{args.playlist_id}}"
+          fileName: "{{args.photo.name}}"
+          fileType: "{{args.photo.mime}}"
+          fileSize: "{{args.photo.size}}"
+        capture:
+          s3_url: { from: body, jsonpath: "$.data.s3UploadUrl" }
+          key: { from: body, jsonpath: "$.data.key" }
+          acl: { from: body, jsonpath: "$.data.acl" }
+          policy: { from: body, jsonpath: "$.data.Policy" }
+          signature: { from: body, jsonpath: "$.data.Signature" }
+          access_key: { from: body, jsonpath: "$.data.AWSAccessKeyId" }
+          batch: { from: body, jsonpath: "$.data.batchUploadId" }
+      - name: store
+        method: POST
+        url: "{{steps.prepare.s3_url}}"
+        multipart:
+          - { name: key, value: "{{steps.prepare.key}}" }
+          - { name: acl, value: "{{steps.prepare.acl}}" }
+          - { name: content-type, value: "{{args.photo.mime}}" }
+          - { name: x-amz-meta-batch-upload-id, value: "{{steps.prepare.batch}}" }
+          - { name: success_action_status, value: "201" }
+          - { name: AWSAccessKeyId, value: "{{steps.prepare.access_key}}" }
+          - { name: Policy, value: "{{steps.prepare.policy}}" }
+          - { name: Signature, value: "{{steps.prepare.signature}}" }
+          - { name: file, file: "{{args.photo}}" }
+        response:
+          success_status: [201]
+      # Nixplay files a photo uploaded to a playlist in "My Uploads" and
+      # adds it to the playlist; it lists in My Uploads within a few
+      # seconds (2-3 s live, 2026-12-03). Slides carry no MD5, so the album
+      # is where it's found.
+      - name: find
+        method: GET
+        url: "https://api.nixplay.com/album/{{args.uploads_album_id}}/pictures/json/?page=1&limit=1000"
+        headers: *headers
+        capture:
+          picture_id: { from: body, find: { in: "$.photos", where: { md5: "{{args.photo.md5}}" }, take: id }, public: true }
+        repeat_until: { captures: true }
+    result:
+      picture_id: "{{steps.find.picture_id}}"
+      playlist_id: "{{args.playlist_id}}"
+
+  - name: send_photo_to_friends
+    label: Send a photo to friends' frames
+    description: |
+      Upload a photo file from your folder into one of your albums and send
+      it to friends' frames, in one step and one ask. album_id: your "My
+      Uploads" album's id (list_albums), as for upload_photo. friends: a
+      JSON array of usernames from list_friends, as a string
+      ('["nana@example.com"]'). Each friend's own Nixplay settings decide
+      which of their frames shows it. summary: which photo to whom, in
+      words; it's what your owner sees.
+    effect: send
+    grant_categories: [write]
+    returns: [picture_id]
+    args:
+      summary: *summary
+      photo: *photo
+      album_id: *id
+      friends: *friends
+    steps:
+      - name: receiver
+        method: POST
+        url: "https://api.nixplay.com/v3/upload/receivers/"
+        headers: *headers
+        form:
+          albumId: "{{args.album_id}}"
+          total: "1"
+        capture:
+          token: { from: body, jsonpath: "$.token" }
+      - name: prepare
+        method: POST
+        url: "https://api.nixplay.com/v3/photo/upload/"
+        headers: *headers
+        form:
+          uploadToken: "{{steps.receiver.token}}"
+          albumId: "{{args.album_id}}"
+          fileName: "{{args.photo.name}}"
+          fileType: "{{args.photo.mime}}"
+          fileSize: "{{args.photo.size}}"
+        capture:
+          s3_url: { from: body, jsonpath: "$.data.s3UploadUrl" }
+          key: { from: body, jsonpath: "$.data.key" }
+          acl: { from: body, jsonpath: "$.data.acl" }
+          policy: { from: body, jsonpath: "$.data.Policy" }
+          signature: { from: body, jsonpath: "$.data.Signature" }
+          access_key: { from: body, jsonpath: "$.data.AWSAccessKeyId" }
+          batch: { from: body, jsonpath: "$.data.batchUploadId" }
+      # The bytes go to S3 as a signed form, the file last; S3 answers 201.
+      - name: store
+        method: POST
+        url: "{{steps.prepare.s3_url}}"
+        multipart:
+          - { name: key, value: "{{steps.prepare.key}}" }
+          - { name: acl, value: "{{steps.prepare.acl}}" }
+          - { name: content-type, value: "{{args.photo.mime}}" }
+          - { name: x-amz-meta-batch-upload-id, value: "{{steps.prepare.batch}}" }
+          - { name: success_action_status, value: "201" }
+          - { name: AWSAccessKeyId, value: "{{steps.prepare.access_key}}" }
+          - { name: Policy, value: "{{steps.prepare.policy}}" }
+          - { name: Signature, value: "{{steps.prepare.signature}}" }
+          - { name: file, file: "{{args.photo}}" }
+        response:
+          success_status: [201]
+      # The photo shows up in the album a few seconds later; it's found by
+      # its MD5 (the album lists by date taken, so the whole album is read).
+      - name: find
+        method: GET
+        url: "https://api.nixplay.com/album/{{args.album_id}}/pictures/json/?page=1&limit=1000"
+        headers: *headers
+        capture:
+          picture_id: { from: body, find: { in: "$.photos", where: { md5: "{{args.photo.md5}}" }, take: id }, public: true }
+        repeat_until: { captures: true }
+      - name: send
+        method: POST
+        url: "https://api.nixplay.com/v3/friend/photos/"
+        headers: *headers
+        form:
+          friends: "{{args.friends}}"
+          pictureIds: "[{{steps.find.picture_id}}]"
+    result:
+      picture_id: "{{steps.find.picture_id}}"
+      sent_to: "{{args.friends}}"
+
+  - name: create_album
+    label: Make an album
+    description: |
+      Make a new, empty album on your owner's account, when they ask for
+      one. Photos from the chat don't need one: they go in "My Uploads".
+      Answers a list with the new album's id. name: plain words.
+    effect: change
+    grant_categories: [write]
+    returns: [id]
+    args:
+      name: { type: string, required: true, max_len: 100, pattern: '^[^\x00-\x1f]+$' }
+    output: json
+    http:
+      method: POST
+      url: "https://api.nixplay.com/album/create/json/"
+      headers: *headers
+      form:
+        name: "{{args.name}}"
+
+  - name: delete_photo
+    label: Delete a photo
+    description: |
+      Delete one of your photos (a picture id from album_photos or
+      upload_photo) from its album.
+      summary: which photo, in words.
+    effect: change
+    grant_categories: [write]
+    returns: []
+    args:
+      summary: *summary
+      picture_id: *id
+    output: json
+    http:
+      method: POST
+      url: "https://api.nixplay.com/picture/{{args.picture_id}}/delete/json/"
+      headers: *headers
+
+  # ---- Your frames and playlists -------------------------------------------
+
+  - name: put_playlist_on_frame
+    label: Put a playlist on a frame
+    description: |
+      Start showing a playlist on one of your frames, alongside what it
+      already shows. frame_pk and playlist_id from list_frames and
+      list_playlists. summary: which playlist on which frame, in words.
+    effect: change
+    grant_categories: [write]
+    returns: []
+    args:
+      summary: *summary
+      frame_pk: *id
+      playlist_id: *id
+    output: json
+    http:
+      method: POST
+      url: "https://api.nixplay.com/frame/update/"
+      headers: *headers
+      form:
+        frame_pk: "{{args.frame_pk}}"
+        slideshow_list: "{{args.playlist_id}}"
+        operation: add
+
+  - name: take_playlist_off_frame
+    label: Take a playlist off a frame
+    description: |
+      Stop showing a playlist on one of your frames. The playlist and its
+      photos stay. summary: which playlist off which frame, in words.
+    effect: change
+    grant_categories: [write]
+    returns: []
+    args:
+      summary: *summary
+      frame_pk: *id
+      playlist_id: *id
+    output: json
+    http:
+      method: POST
+      url: "https://api.nixplay.com/frame/update/"
+      headers: *headers
+      form:
+        frame_pk: "{{args.frame_pk}}"
+        slideshow_list: "{{args.playlist_id}}"
+        operation: remove
+
+  - name: create_playlist
+    label: Make a playlist
+    description: |
+      Make a new, empty playlist; answers its playlistId. name: plain text
+      with no double quotes or backslashes.
+    effect: change
+    grant_categories: [write]
+    returns: [playlistId]
+    args:
+      name: *name
+    output: json
+    http:
+      method: POST
+      url: "https://api.nixplay.com/v3/playlists"
+      headers: *json_headers
+      body: '{"name": "{{args.name}}"}'
+
+  - name: rename_playlist
+    label: Rename a playlist
+    description: |
+      Rename a playlist. name: plain text with no double quotes or
+      backslashes.
+    effect: change
+    grant_categories: [write]
+    returns: []
+    args:
+      playlist_id: *id
+      name: *name
+    output: json
+    http:
+      method: PATCH
+      url: "https://api.nixplay.com/v3/playlists/{{args.playlist_id}}"
+      headers: *json_headers
+      body: '{"name": "{{args.name}}"}'
+      response:
+        output: $.name
+
+  - name: add_to_playlist
+    label: Add a photo to a playlist
+    description: |
+      Add one photo you have (picture id from album_photos or a slide's
+      dbId) to the end of a playlist. A frame showing the playlist picks it
+      up at its next sync.
+    effect: change
+    grant_categories: [write]
+    returns: []
+    args:
+      playlist_id: *id
+      picture_id: *id
+    output: json
+    http:
+      method: POST
+      url: "https://api.nixplay.com/v3/playlists/{{args.playlist_id}}/items"
+      headers: *json_headers
+      body: '{"items": [{"pictureId": {{args.picture_id}}}]}'
+
+  - name: remove_from_playlist
+    label: Take a photo out of a playlist
+    description: |
+      Take one slide out of a playlist, by its playlistItemId from
+      playlist_slides. The photo stays in its album. summary: which photo
+      from which playlist, in words.
+    effect: change
+    grant_categories: [write]
+    returns: []
+    args:
+      summary: *summary
+      playlist_id: *id
+      playlist_item_id: { type: string, required: true, max_len: 100, pattern: '^[0-9]+-nix-[a-z]+-[0-9A-Za-z]+(:[0-9A-Za-z]+)*$' }
+    output: json
+    http:
+      method: DELETE
+      url: "https://api.nixplay.com/v3/playlists/{{args.playlist_id}}/items?id={{urlquery(args.playlist_item_id)}}"
+      headers: *headers
+
+  - name: delete_playlist
+    label: Delete a playlist
+    description: |
+      Delete a playlist of yours. Its photos stay in their albums; frames
+      showing it stop. summary: the playlist's name and how many photos.
+    effect: change
+    grant_categories: [write]
+    returns: []
+    args:
+      summary: *summary
+      playlist_id: *id
+    output: text
+    http:
+      method: DELETE
+      url: "https://api.nixplay.com/v3/playlists/{{args.playlist_id}}"
+      headers: *headers
+      response:
+        success_status: [200, 204]
+        output: "Deleted."
+
+# Reading is allowed when an agent is granted the connection. Sending and
+# every change have no rule, so your keep asks you each time, showing the
+# summary.
+default_rules:
+  - action: external_resource.verge_labs/nixplay.list_frames
+    decision: allow
+  - action: external_resource.verge_labs/nixplay.frame_status
+    decision: allow
+  - action: external_resource.verge_labs/nixplay.frame_settings
+    decision: allow
+  - action: external_resource.verge_labs/nixplay.list_friends
+    decision: allow
+  - action: external_resource.verge_labs/nixplay.list_playlists
+    decision: allow
+  - action: external_resource.verge_labs/nixplay.playlist_slides
+    decision: allow
+  - action: external_resource.verge_labs/nixplay.list_albums
+    decision: allow
+  - action: external_resource.verge_labs/nixplay.album_photos
+    decision: allow
