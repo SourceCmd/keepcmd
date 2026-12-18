@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2026.12.18.1",
+  "catalog_version": "2026.12.18.2",
   "modules": {
     "sourcecmd/directory": {
       "files": {
@@ -80,12 +80,16 @@
       "description": "Find and book courts (tennis, squash, pickleball, padel, racquetball) at a club whose member portal runs on Club Automation. Signs in as you with your portal email and password; the keep holds the session, and your agent never sees either.\u2026",
       "display_name": "Club Automation courts",
       "files": {
-        "manifest.yaml": "a2f875c53eff78138d2eb0161ff7b73d20eaef1cfe87abbb2b07ae3655869514",
-        "module.md": "73138a44c77be0b8e401d01ea6dc54a1cbaffe8c1d7f7040bd9bc9370887c636"
+        "manifest.yaml": "b701de70d49d738bcfa64f701a38374e25bdc2244015188607ad255d47ef0cfc",
+        "module.md": "29393245ce3e0708a64c795db0fe73ce9c3ef3498e7d0b184c7781d7625b83f2"
       },
       "manifest_schema": 7,
       "min_daemon_version": "0.1.81",
       "previous": [
+        {
+          "version": "0.4.0",
+          "manifest_sha256": "a2f875c53eff78138d2eb0161ff7b73d20eaef1cfe87abbb2b07ae3655869514"
+        },
         {
           "version": "0.3.0",
           "manifest_sha256": "8c16ac55efbf7ad5e56d1166adbbe126aed87f2242d9aa313aa88e4da55d8334"
@@ -107,7 +111,7 @@
           "manifest_sha256": "f3eba445897ad49049a2dda45d14a09b46c43e5fd04031274b0507857acb0960"
         }
       ],
-      "version": "0.4.0"
+      "version": "0.4.1"
     },
     "verge_labs/home_assistant": {
       "description": "The connection to your Home Assistant: its address and an access token, shared by every Home Assistant add-on. On its own it can read the house's state; its add-ons (Lights, Climate, Locks, Covers, Media, Announce, Music Assistant) choose\u2026",
