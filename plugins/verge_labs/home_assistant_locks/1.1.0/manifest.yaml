@@ -1,0 +1,80 @@
+plugin_slug: verge_labs/home_assistant_locks
+namespace: verge_labs
+author: Verge Labs
+display_name: Locks (Home Assistant)
+description: |
+  Lock and unlock smart locks on the Home Assistant connection. Both ask
+  the household every time by default.
+version: 1.1.0
+# The plugin verb contract's schema (D-539..D-545): every verb says its
+# label and what it returns, and its arguments are typed.
+manifest_schema: 7
+# Keep Cmd 0.1.82 is the first release that reads manifest_schema 7 with
+# JSON field paths in returns (C6). An older Keep refuses the plugin
+# plainly and keeps the version it has.
+min_daemon_version: "0.1.82"
+
+# An add-on: it runs on the Home Assistant connection (its address and
+# token) and is granted on its own. It shows only when the house has
+# a lock.
+extends: verge_labs/home_assistant
+when_has: [ha.lock]
+
+# Every request goes only to the Home Assistant connection's own address
+# (its ha_url), as the base's do: the Keep runs an add-on under its
+# base's hosts, and the contract schema has every plugin name them.
+hosts: owner
+host_from: ha_url
+
+# An entity_id this add-on acts on: a lock (lock.front_door).
+x-entity-id: &entity_id { type: string, required: true, pattern: '^lock\.[a-z0-9_]+$', max_len: 255 }
+
+verbs:
+  - name: lock
+    label: Lock a door
+    description: |
+      Lock a smart lock (lock.front_door).
+    effect: change
+    grant_categories: [write, locks]
+    args:
+      entity_id: *entity_id
+    output: json
+    returns: []
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/lock/lock"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}"}
+      response:
+        success_status: [200]
+
+  - name: unlock
+    label: Unlock a door
+    description: |
+      Unlock a smart lock.
+    effect: change
+    grant_categories: [write, locks]
+    args:
+      entity_id: *entity_id
+    output: json
+    returns: []
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/lock/unlock"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"entity_id": "{{json_string(args.entity_id)}}"}
+      response:
+        success_status: [200]
+
+default_rules:
+  - action: external_resource.verge_labs/home_assistant_locks.lock
+    decision: ask
+  # Unlocking is the classic "are you sure?": always ask.
+  - action: external_resource.verge_labs/home_assistant_locks.unlock
+    decision: ask

@@ -1,0 +1,216 @@
+plugin_slug: verge_labs/home_assistant
+namespace: verge_labs
+author: Verge Labs
+display_name: Home Assistant
+description: |
+  The connection to your Home Assistant: its address and an access token,
+  shared by every Home Assistant add-on. On its own it can read the
+  house's state; its add-ons (Lights, Climate, Locks, Covers, Media,
+  Announce, Music Assistant) choose what agents can control, and each
+  one shows up only when the house has what it works with.
+
+  The token must belong to a Home Assistant administrator: the Keep reads
+  the house's rooms through Home Assistant's template API, which only
+  administrators may call.
+version: 1.1.0
+# The plugin verb contract's schema (D-539..D-545): every verb says its
+# label and what it returns, and its arguments are typed. A base plugin
+# (D-474 §6b) with the generic kind extractor, as since schema 5.
+manifest_schema: 7
+# Keep Cmd 0.1.82 is the first release that reads manifest_schema 7 with
+# JSON field paths in returns (C6). An older Keep refuses the plugin
+# plainly and keeps the version it has.
+min_daemon_version: "0.1.82"
+
+# Home Assistant runs on the household's own network: every request goes
+# only to the address the connection's ha_url names (http only to a
+# private address or a .local, .lan or .home.arpa name), never to one an
+# agent sends. Never on a phone.
+hosts: owner
+host_from: ha_url
+
+role: base
+# The entity summary in an agent's prompt counts entities per room.
+summary_group: area
+# What the house has (`has`), which turns add-ons on: every entity kind
+# the snapshot finds (ha.light, ha.lock, ha.media_player, ...), plus:
+#   ha.music_assistant  an entity of the Music Assistant integration
+has_tags:
+  - tag: ha.music_assistant
+    label: platform
+    equals: music_assistant
+
+config_schema:
+  type: object
+  required: [ha_url]
+  properties:
+    ha_url:
+      type: string
+      description: |
+        Base URL of your Home Assistant instance, including scheme and
+        port. Example: http://homeassistant.local:8123
+
+credentials:
+  - name: ha_token
+    description: |
+      Long-lived access token of a Home Assistant administrator. In Home
+      Assistant, go to your profile → Security → Long-Lived Access Tokens.
+    secret: true
+    wizard_guide: |
+      In Home Assistant, open your profile, then Security, and at the
+      bottom "Create Token". The token must be an administrator's: the
+      Keep reads which room each device is in through Home Assistant's
+      template API, which only administrators may use.
+
+      The token can reach everything its user can. What an agent may do
+      with it is set per add-on and per agent on your Keep.
+    wizard_link: https://www.home-assistant.io/docs/authentication/
+    wizard_link_label: Home Assistant tokens
+
+# The templates sent to Home Assistant's template API are Jinja: their
+# braces are written \u007b\u007b and \u007d\u007d (JSON escapes) so the
+# Keep's own {{...}} templating leaves them alone. Arguments travel as the
+# template's variables, escaped with json_string, never as template text.
+
+# An entity_id is Home Assistant's own: a domain, a dot and an object id,
+# lower-case letters, digits and underscores (light.kitchen_ceiling).
+x-entity-id: &entity_id { type: string, required: true, pattern: '^[a-z0-9_]+\.[a-z0-9_]+$', max_len: 255 }
+
+verbs:
+  - name: get_state
+    label: Check a device
+    description: Read the current state and attributes of one Home Assistant entity.
+    effect: read
+    grant_categories: [read]
+    args:
+      entity_id: *entity_id
+    output: json
+    # Home Assistant's state object, cut to what the add-ons' guides read:
+    # the state, its name, a sensor's unit and device class, a battery,
+    # a light's brightness, a thermostat's temperatures, range and modes,
+    # a cover's position and a media player's volume and what's playing.
+    returns:
+      - entity_id
+      - state
+      - attributes.friendly_name
+      - attributes.unit_of_measurement
+      - attributes.device_class
+      - attributes.battery_level
+      - attributes.brightness
+      - attributes.current_temperature
+      - attributes.temperature
+      - attributes.target_temp_low
+      - attributes.target_temp_high
+      - attributes.min_temp
+      - attributes.max_temp
+      - attributes.hvac_modes
+      - attributes.current_position
+      - attributes.volume_level
+      - attributes.is_volume_muted
+      - attributes.media_title
+      - attributes.media_artist
+    errors: [unknown_entity]
+    http:
+      method: GET
+      # The Keep puts an argument in a hosts: owner path as one
+      # percent-encoded segment.
+      url: "{{config.ha_url}}/api/states/{{args.entity_id}}"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+      response:
+        success_status: [200]
+        # Home Assistant answers 404 for an entity it doesn't have.
+        errors:
+          - { code: unknown_entity, status: 404 }
+
+  - name: list_entities
+    description: |
+      List the house's entities, each with its entity_id, name, state and
+      room (area). Filter with kind (ha.light or light) and area (a room's
+      name, any case); with neither, every entity, which in a real house
+      is hundreds: filter.
+    label: List the house's devices
+    effect: read
+    grant_categories: [read]
+    args:
+      kind: { type: string, pattern: '^(ha\.)?[a-z0-9_]+$', max_len: 64 }
+      area: { type: string, max_len: 200 }
+    output: json
+    # The template's own objects: entity_id, name, state and area.
+    returns: [entity_id, name, state, area]
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/template"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: |
+        {"template": "{% set k = (kind or '') | lower %}{% if k.startswith('ha.') %}{% set k = k[3:] %}{% endif %}{% set a = (area or '') | lower %}{% set ns = namespace(out=[]) %}{% for s in states %}{% set r = area_name(s.entity_id) or '' %}{% if (not k or s.domain == k) and (not a or r | lower == a) %}{% set ns.out = ns.out + [{'entity_id': s.entity_id, 'name': s.name, 'state': s.state, 'area': r}] %}{% endif %}{% endfor %}\u007b\u007b ns.out | to_json \u007d\u007d", "variables": {"kind": "{{json_string(args.kind) || ""}}", "area": "{{json_string(args.area) || ""}}"}}
+      response:
+        success_status: [200]
+
+  - name: call_service
+    description: |
+      Call any Home Assistant service, for what no add-on covers:
+      domain and service name the service (fan, set_percentage); data is
+      its service data, entity_id included, as JSON text in a string
+      ("{\"entity_id\": \"fan.bedroom\", \"percentage\": 50}"). Asks
+      first by default: prefer an add-on's verb when one fits.
+    label: Call a Home Assistant service
+    effect: change
+    grant_categories: [write, control]
+    args:
+      domain: { type: string, required: true, pattern: '^[a-z0-9_]+$', max_len: 64 }
+      service: { type: string, required: true, pattern: '^[a-z0-9_]+$', max_len: 64 }
+      # The request's whole body: a JSON object.
+      data: { type: string, required: true, pattern: '^\s*\{[\s\S]*\}\s*$', max_len: 2000 }
+    output: json
+    # Done or failed: Home Assistant's answer is the states the call
+    # changed; read one with get_state.
+    returns: []
+    http:
+      method: POST
+      url: "{{config.ha_url}}/api/services/{{args.domain}}/{{args.service}}"
+      headers:
+        Authorization: "Bearer {{credentials.ha_token}}"
+        Content-Type: application/json
+      body: "{{args.data}}"
+      response:
+        success_status: [200]
+
+snapshot:
+  description: |
+    Every entity, with its name, its room (Home Assistant's area, or its
+    device's area) and, for the Music Assistant integration's entities,
+    their platform. Read through the template API because /api/states
+    carries no rooms; the template renders JSON.
+  http:
+    method: POST
+    url: "{{config.ha_url}}/api/template"
+    headers:
+      Authorization: "Bearer {{credentials.ha_token}}"
+      Content-Type: application/json
+    body: |
+      {"template": "{% set ma = integration_entities('music_assistant') %}{% set ns = namespace(out=[]) %}{% for s in states %}{% set ns.out = ns.out + [{'entity_id': s.entity_id, 'name': s.name, 'area': area_name(s.entity_id) or '', 'platform': 'music_assistant' if s.entity_id in ma else ''}] %}{% endfor %}\u007b\u007b ns.out | to_json \u007d\u007d"}
+    response:
+      success_status: [200]
+  extract:
+    iterate: $[*]
+    entity_id: $.entity_id
+    kind:
+      from: $.entity_id
+      before: "."
+      prefix: "ha."
+    labels:
+      friendly_name: $.name
+      area: $.area
+      platform: $.platform
+
+default_rules:
+  - action: external_resource.verge_labs/home_assistant.get_state
+    decision: allow
+  - action: external_resource.verge_labs/home_assistant.list_entities
+    decision: allow
+  # Any service at all: ask, every time, until the owner widens it.
+  - action: external_resource.verge_labs/home_assistant.call_service
+    decision: ask
