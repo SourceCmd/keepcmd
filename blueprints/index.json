@@ -7,18 +7,18 @@
       ],
       "display_name": "Chief of Staff",
       "files": {
-        "blueprint.yaml": "8b707711df5f4afdb22bbb7cfce38af2f1f0d26e44164fbc46d0385ef07f3ca2"
+        "blueprint.yaml": "51f7cfc890e3961acbee736650eb9564c7a06e05c80a7ae7caf8f82b3d33ebdc"
       },
       "format": 6,
       "kind": "agent",
-      "min_keep_version": "0.1.66",
-      "summary": "Makes, sets up, adds and retires your agents when you or people in your chats ask, within the rights you give it; every step it lacks a right for asks you first.",
+      "min_keep_version": "0.1.91",
+      "summary": "Your chief of staff for your AI agents. Tell it a problem; it looks over what you have, talks the idea through, then proposes a small plan you approve once, or makes, changes, adds and retires agents step by step within the rights you give it.",
       "tags": [
         "agents",
         "management",
         "chief-of-staff"
       ],
-      "version": "1.2.0"
+      "version": "2.0.0"
     },
     "sourcecmd/crug-man": {
       "apps": [
@@ -260,6 +260,6 @@
       "version": "1.2.0"
     }
   },
-  "catalog_version": "2026.12.18.1",
+  "catalog_version": "2026.12.21",
   "schema": 1
 }
