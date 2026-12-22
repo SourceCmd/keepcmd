@@ -7,7 +7,7 @@
       ],
       "display_name": "Chief of Staff",
       "files": {
-        "blueprint.yaml": "51f7cfc890e3961acbee736650eb9564c7a06e05c80a7ae7caf8f82b3d33ebdc"
+        "blueprint.yaml": "83b7b46241b9f6086db70bfd8835f2047eb564dd0da87c489a632db4724f6a69"
       },
       "format": 6,
       "kind": "agent",
@@ -18,7 +18,7 @@
         "management",
         "chief-of-staff"
       ],
-      "version": "2.0.0"
+      "version": "2.1.0"
     },
     "sourcecmd/crug-man": {
       "apps": [
@@ -40,6 +40,28 @@
         "economics-panel"
       ],
       "version": "1.2.0"
+    },
+    "sourcecmd/dj": {
+      "apps": [
+        "loop",
+        "hearth"
+      ],
+      "display_name": "DJ",
+      "files": {
+        "blueprint.yaml": "62586a268202187400e1e064ce686993c72f890b8e456e6cc11155b0f2014903"
+      },
+      "format": 6,
+      "kind": "agent",
+      "min_keep_version": "0.1.82",
+      "summary": "The household's DJ. Say \"Yo DJ, put on something mellow in the kitchen\" and it picks the music, plays it on the speakers in that room, queues what you ask for, nudges the volume and moves the music with you, through whatever plays music in your home.",
+      "tags": [
+        "music",
+        "speakers",
+        "home",
+        "voice",
+        "character"
+      ],
+      "version": "1.0.0"
     },
     "sourcecmd/dolly-o": {
       "apps": [
@@ -260,6 +282,6 @@
       "version": "1.2.0"
     }
   },
-  "catalog_version": "2026.12.21",
+  "catalog_version": "2026.12.22",
   "schema": 1
 }
