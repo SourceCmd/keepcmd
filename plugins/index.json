@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2026.12.22.2",
+  "catalog_version": "2026.12.22.3",
   "modules": {
     "sourcecmd/directory": {
       "files": {
@@ -273,12 +273,16 @@
       "display_name": "Music Assistant (Home Assistant)",
       "extends": "verge_labs/home_assistant",
       "files": {
-        "manifest.yaml": "e0ce10731c550a330771609c9898315074fa0de3ccf2e9446ded4f04a06ec8a7",
-        "module.md": "4d450fd0e69bc432b8e310d50607f80e1d3725fae3109717dfedf2d428e48329"
+        "manifest.yaml": "55e09c58716a0485a080f17df58980de594099cf750acdd61144f0ba85f02715",
+        "module.md": "f9fbad5b8b51193849e3b75203089ea9bde02a1f9f3945018527cdbd5cce9ca7"
       },
       "manifest_schema": 7,
       "min_daemon_version": "0.1.82",
       "previous": [
+        {
+          "version": "1.1.3",
+          "manifest_sha256": "e0ce10731c550a330771609c9898315074fa0de3ccf2e9446ded4f04a06ec8a7"
+        },
         {
           "version": "1.1.2",
           "manifest_sha256": "42aa1787de6dd31ef2cf997b2ba77f43b0edb1641304760ba5a5f8385ba27802"
@@ -304,7 +308,7 @@
           "manifest_sha256": "96beba09d4b5cfb5546e515df033fce1072357b57485d25fcfce1d39a0ccd91c"
         }
       ],
-      "version": "1.1.3",
+      "version": "1.1.4",
       "when_has": [
         "ha.music_assistant"
       ]

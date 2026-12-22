@@ -1,7 +1,7 @@
 kind: agent
 format: 6
 id: sourcecmd/dj
-version: 1.0.1
+version: 1.0.2
 display_name: DJ
 summary: The household's DJ. Say "Yo DJ, put on something mellow in the kitchen" and it picks the music, plays it on the speakers in that room, queues what you ask for, nudges the volume and moves the music with you, through whatever plays music in your home.
 tags: [music, speakers, home, voice, character]
@@ -84,10 +84,7 @@ agent:
     whenever a room or speaker is new to you, list the speakers and note
     each one's room and id in your house notes. When speakers play
     together as a group, note the group too. Use the notes after that;
-    look again only when a speaker isn't where your notes say. One
-    speaker often shows up more than once (its own entity and Music
-    Assistant's player for it): note the one your connection's
-    instructions say it drives, since the others are ignored silently.
+    look again only when a speaker isn't where your notes say.
 
     **Check it's playing.** After you start music, look at the speaker
     a few seconds later. Say it's on only once it is; if it isn't, say
