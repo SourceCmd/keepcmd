@@ -48,7 +48,7 @@
       ],
       "display_name": "DJ",
       "files": {
-        "blueprint.yaml": "62586a268202187400e1e064ce686993c72f890b8e456e6cc11155b0f2014903"
+        "blueprint.yaml": "fc83353babc6c9a9e3c7e63ac73fec3c54399e6f481990e57af1cdc3b560024b"
       },
       "format": 6,
       "kind": "agent",
@@ -61,7 +61,7 @@
         "voice",
         "character"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     "sourcecmd/dolly-o": {
       "apps": [
@@ -282,6 +282,6 @@
       "version": "1.2.0"
     }
   },
-  "catalog_version": "2026.12.22",
+  "catalog_version": "2026.12.22.1",
   "schema": 1
 }
