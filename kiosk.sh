@@ -24,6 +24,17 @@
 # code to claim with `keepcmd display claim <code> --helper-for <screen>`),
 # and runs it as a user service, keepcmd-display-helper, that updates itself.
 #
+# With --helper the browser is run by the helper too (D-611..D-615,
+# docs/20261223-helper-runs-the-kiosk.md): `keepcmd display helper kiosk`,
+# started from the desktop's autostart in place of the bash launcher. It
+# reopens the browser after a crash, restarts a page that lost the display,
+# stays closed after Alt+F4 (run `keepcmd display helper kiosk` to bring it
+# back), and lets the screen's owner restart it from the Hearth app or with
+# `keepcmd display restart <screen>`. Rerunning this with --helper on a box
+# set up before hands the browser over: it stops the old launcher, moves
+# Chromium's profile (the screen's pairing) to the helper's own folder, and
+# starts the new one, no reboot needed; the screen stays paired.
+#
 # The display address is shown in the Hearth app (Hosts → the computer running
 # the display). Run it again to change the address; --uninstall removes it.
 #
@@ -83,8 +94,22 @@ main() {
   sudo -v || die "sudo is needed for the system settings"
 
   ensure_browser
-  write_launcher "$url"
-  write_autostart
+  local kiosk_by_helper=0
+  if [ "$helper" = 1 ]; then
+    # keepcmd first: the helper runs the browser when it can (D-611).
+    install_helper "$url" "$keep"
+    if helper_runs_kiosk; then
+      kiosk_by_helper=1
+    else
+      warn "this keepcmd can't run the browser yet; the bash launcher runs it until the next keepcmd release and a rerun of this"
+    fi
+  fi
+  if [ "$kiosk_by_helper" = 1 ]; then
+    handover_kiosk "$url"
+  else
+    write_launcher "$url"
+    write_autostart
+  fi
   migrate_old_kiosk_script
   if have raspi-config; then
     configure_raspi "$autologin"
@@ -93,8 +118,8 @@ main() {
   fi
   wifi_power_save_off
   check_reachable "$url"
-  if [ "$helper" = 1 ]; then
-    install_helper "$url" "$keep"
+  if [ "$kiosk_by_helper" = 1 ]; then
+    start_kiosk
   fi
   finish
 }
@@ -108,8 +133,12 @@ Usage: kiosk-install.sh <display-address> [--no-autologin] [--helper [--keep <ho
                      e.g. http://192.168.1.20:8090
   --no-autologin     leave the login settings alone
   --helper           also set up the display helper: screen power over
-                     HDMI-CEC and camera snapshots (installs keepcmd,
-                     v4l-utils and ffmpeg, and pairs it with the Keep)
+                     HDMI-CEC, camera snapshots, and the browser itself
+                     (`keepcmd display helper kiosk`: reopened after a
+                     crash, restarted when stuck, restartable from the app).
+                     Installs keepcmd, v4l-utils and ffmpeg, and pairs it
+                     with the Keep. Rerun it on a box set up before to hand
+                     the browser over; the screen stays paired.
   --keep <host:port> the Keep's address for the helper, when the display
                      isn't served by the Keep itself
   --uninstall        stop opening the display on login and remove what this
@@ -216,7 +245,10 @@ LAUNCHER
   chmod 0755 "$LAUNCHER"
 }
 
+# write_autostart [command]: the desktop's autostart entry, running the
+# launcher, or the helper's kiosk command (D-611).
 write_autostart() {
+  local exec_line="${1:-$LAUNCHER}"
   say "Starting it when you log in"
   mkdir -p "$(dirname "$AUTOSTART")"
   cat >"$AUTOSTART" <<EOF
@@ -224,7 +256,7 @@ write_autostart() {
 Type=Application
 Name=Hearth display
 Comment=Opens the Hearth display full-screen
-Exec=$LAUNCHER
+Exec=$exec_line
 X-GNOME-Autostart-enabled=true
 EOF
 }
@@ -324,10 +356,14 @@ install_helper() {
     regrouped=1
   fi
 
-  say "Pairing the display helper with your Keep"
-  local pair=("$HELPER_BIN" display helper pair "$url")
-  [ -z "$keep" ] || pair+=(--keep "$keep")
-  "${pair[@]}" || die "the helper isn't paired; run this again when the Keep is reachable"
+  if helper_paired; then
+    note "The display helper is already paired (to pair it again: $HELPER_BIN display helper pair $url)."
+  else
+    say "Pairing the display helper with your Keep"
+    local pair=("$HELPER_BIN" display helper pair "$url")
+    [ -z "$keep" ] || pair+=(--keep "$keep")
+    "${pair[@]}" || die "the helper isn't paired; run this again when the Keep is reachable"
+  fi
 
   say "Running the display helper as a service ($HELPER_UNIT_NAME)"
   mkdir -p "$(dirname "$HELPER_UNIT")"
@@ -361,6 +397,75 @@ UNIT
   note "What it found: $HELPER_BIN display helper detect"
 }
 
+# helper_paired: a rerun keeps the helper's pairing (pairing again would
+# unpair it until someone claims a new code).
+helper_paired() {
+  grep -q '"paired": *true' "$HOME/.keepcmd/display-helper.json" 2>/dev/null
+}
+
+# helper_runs_kiosk: the installed keepcmd has `display helper kiosk`
+# (D-611); one from before says "Usage" and fails.
+helper_runs_kiosk() {
+  "$HELPER_BIN" display helper kiosk --help >/dev/null 2>&1
+}
+
+# stop_kiosk_browsers ends the old launcher, a running supervisor and every
+# kiosk browser of this user (SIGTERM, then SIGKILL after 15 seconds), so
+# the profile is free to move and the supervisor starts fresh.
+stop_kiosk_browsers() {
+  local uid i
+  uid="$(id -u)"
+  pkill -u "$uid" -f "$LAUNCHER" 2>/dev/null || true
+  pkill -u "$uid" -f "$HELPER_BIN display helper kiosk" 2>/dev/null || true
+  pkill -u "$uid" -f -- 'chrom.*--kiosk' 2>/dev/null || true
+  for i in $(seq 1 15); do
+    pgrep -u "$uid" -f -- 'chrom.*--kiosk' >/dev/null 2>&1 || return 0
+    sleep 1
+  done
+  pkill -KILL -u "$uid" -f -- 'chrom.*--kiosk' 2>/dev/null || true
+  sleep 1
+}
+
+# write_kiosk_launcher points the old launcher's path at the helper, so
+# other entries that start it (a labwc or wayfire autostart line,
+# ~/kiosk.sh) run the new command.
+write_kiosk_launcher() {
+  mkdir -p "$(dirname "$LAUNCHER")"
+  {
+    printf '#!/usr/bin/env bash\n'
+    printf '# The display helper runs the screen browser now (Hearth kiosk installer).\n'
+    printf 'exec %q display helper kiosk "$@"\n' "$HELPER_BIN"
+  } >"$LAUNCHER"
+  chmod 0755 "$LAUNCHER"
+}
+
+# handover_kiosk moves the browser to the helper (D-615): stops the old
+# launcher and its browser, saves the address and moves the profile
+# (`keepcmd display helper kiosk setup`), and points the autostart entry
+# and the old launcher's path at `keepcmd display helper kiosk`.
+handover_kiosk() {
+  say "Handing the browser over to the display helper"
+  stop_kiosk_browsers
+  mkdir -p "$CONF_DIR"
+  # Kept for a supervisor from before the address was in the helper's state.
+  printf '%s\n' "$1" >"$CONF_DIR/url"
+  "$HELPER_BIN" display helper kiosk setup "$1" ||
+    die "couldn't move the browser's profile; close Chromium and run this again"
+  write_kiosk_launcher
+  write_autostart "$HELPER_BIN display helper kiosk"
+}
+
+# start_kiosk starts the supervisor now (detached, as from SSH), so no
+# reboot is needed. With no desktop session yet, the autostart starts it at
+# the next login.
+start_kiosk() {
+  if "$HELPER_BIN" display helper kiosk --detach; then
+    note "The display helper runs the screen's browser: $HELPER_BIN display helper kiosk --status"
+  else
+    note "The display helper opens the browser when the desktop session starts (after the restart)."
+  fi
+}
+
 check_reachable() {
   if curl -fsS -o /dev/null --max-time 5 "$1/"; then
     note "The display at $1 answered."
@@ -379,6 +484,9 @@ finish() {
 do_uninstall() {
   say "Removing the Hearth screen setup"
   pkill -f "$LAUNCHER" 2>/dev/null || true
+  # The helper's kiosk supervisor (D-611); its browser stays open until the
+  # next restart, and its profile (the screen's pairing) is kept.
+  pkill -u "$(id -u)" -f "$HELPER_BIN display helper kiosk" 2>/dev/null || true
   rm -f "$LAUNCHER" "$AUTOSTART"
   rm -rf "$CONF_DIR"
   if [ -f "$HOME/kiosk.sh.bak" ] && grep -q 'hearth-kiosk' "$HOME/kiosk.sh" 2>/dev/null; then
@@ -396,7 +504,7 @@ do_uninstall() {
     systemctl --user daemon-reload 2>/dev/null || true
     note "Stopped the display helper. keepcmd and its pairing (~/.keepcmd/display-helper.json) are kept; remove them to forget it."
   fi
-  note "Left as they were: automatic login, screen blanking, and Chromium (with the screen's pairing)."
+  note "Left as they were: automatic login, screen blanking, and Chromium (with the screen's pairing; ~/.local/share/keepcmd/kiosk/chromium once the helper ran it)."
 }
 
 main "$@"
