@@ -7,18 +7,18 @@
       ],
       "display_name": "Chief of Staff",
       "files": {
-        "blueprint.yaml": "83b7b46241b9f6086db70bfd8835f2047eb564dd0da87c489a632db4724f6a69"
+        "blueprint.yaml": "e33c7e2eee3e07f706058d1d64687c34a08a5034011ddfb50efc2f2a775ec3c2"
       },
       "format": 6,
       "kind": "agent",
-      "min_keep_version": "0.1.91",
+      "min_keep_version": "0.1.95",
       "summary": "Your chief of staff for your AI agents. Tell it a problem; it looks over what you have, talks the idea through, then proposes a small plan you approve once, or makes, changes, adds and retires agents step by step within the rights you give it.",
       "tags": [
         "agents",
         "management",
         "chief-of-staff"
       ],
-      "version": "2.1.0"
+      "version": "2.2.0"
     },
     "sourcecmd/crug-man": {
       "apps": [
@@ -157,11 +157,11 @@
       ],
       "display_name": "Nixie",
       "files": {
-        "blueprint.yaml": "f770aff056ef2cc82723b75775649dcf638284d529498358b111da4d28e75bcc"
+        "blueprint.yaml": "2666a36194697ed42e6d69c440f591ae181d8b7ad536043f1af97c22d6ee0231"
       },
       "format": 6,
       "kind": "agent",
-      "min_keep_version": "0.1.66",
+      "min_keep_version": "0.1.95",
       "summary": "Looks after your Nixplay frames and your family's. Ask in a chat to send a photo to Grandma's frame, put the holiday photos on the kitchen frame, or see what's showing, and Nixie does it once you approve.",
       "tags": [
         "photos",
@@ -169,7 +169,7 @@
         "nixplay",
         "family"
       ],
-      "version": "1.3.5"
+      "version": "1.4.0"
     },
     "sourcecmd/petey-j": {
       "apps": [
@@ -282,6 +282,6 @@
       "version": "1.2.0"
     }
   },
-  "catalog_version": "2026.12.22.2",
+  "catalog_version": "2026.12.23",
   "schema": 1
 }
