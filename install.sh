@@ -169,6 +169,10 @@ check() {
   # An Ed25519 public key as DER: the SubjectPublicKeyInfo prefix, then the key.
   hex2bin "302a300506032b6570032100$pub" >"$tmp/$1.der"
   openssl pkey -pubin -inform DER -in "$tmp/$1.der" -out "$tmp/$1.pem" >/dev/null 2>&1 || return 1
+  # pkeyutl's -rawin (Ed25519 over a whole message) is OpenSSL 3's; 1.1
+  # (Debian Bullseye, older Raspberry Pi OS) rejects the option, which
+  # must read as "can't check here", not as a bad signature.
+  openssl pkeyutl -help 2>&1 | grep -q -- '-rawin' || return 1
   openssl pkeyutl -verify -pubin -inkey "$tmp/$1.pem" -rawin -in "$tmp/$1.env" -sigfile "$tmp/$1.sig" >/dev/null 2>&1 ||
     fail "$1.json's signature doesn't verify: don't install this"
 }
