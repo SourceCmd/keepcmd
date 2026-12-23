@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2026.12.22.3",
+  "catalog_version": "2026.12.23",
   "modules": {
     "sourcecmd/directory": {
       "files": {
@@ -78,6 +78,11 @@
     "verge_labs/club_automation": {
       "auth_scheme": "none",
       "description": "Find and book courts (tennis, squash, pickleball, padel, racquetball) at a club whose member portal runs on Club Automation. Signs in as you with your portal email and password; the keep holds the session, and your agent never sees either.\u2026",
+      "device_verbs": [
+        "my_reservations",
+        "reserve",
+        "cancel"
+      ],
       "display_name": "Club Automation courts",
       "files": {
         "manifest.yaml": "b701de70d49d738bcfa64f701a38374e25bdc2244015188607ad255d47ef0cfc",
@@ -316,14 +321,24 @@
     "verge_labs/nixplay": {
       "auth_scheme": "none",
       "description": "Your Nixplay digital photo frames: see your frames, playlists, albums and Nixplay friends; put playlists on your frames; build and tidy playlists; and send photos to friends' frames (a grandparent's, say). Signs in as you with your Nixplay\u2026",
+      "device_verbs": [
+        "list_friends",
+        "list_playlists",
+        "upload_photo_to_playlist",
+        "send_photo_to_friends"
+      ],
       "display_name": "Nixplay frames",
       "files": {
-        "manifest.yaml": "c98b515425eecc3d51b29b1899f747934f878832393fa1ab6e8055a72a4c6351",
-        "module.md": "fa96093af0b06f086b0464775a2d8e25031da0a3b158d8a026d65427e5eb33ca"
+        "manifest.yaml": "53e923404f86ab0eec522da4664a427ece53d4061ab102788621935e7369d54c",
+        "module.md": "fe6aee2a02a2ed227a154be4289aff8c7ccb125415ef005fa72be18acd26b799"
       },
       "manifest_schema": 7,
-      "min_daemon_version": "0.1.82",
+      "min_daemon_version": "0.1.95",
       "previous": [
+        {
+          "version": "0.4.2",
+          "manifest_sha256": "c98b515425eecc3d51b29b1899f747934f878832393fa1ab6e8055a72a4c6351"
+        },
         {
           "version": "0.4.1",
           "manifest_sha256": "d7eba3c2a13acdb8d3c6abeb040b6fe7d250b0f608391b1dc9d3452ec14bed5a"
@@ -357,7 +372,7 @@
           "manifest_sha256": "3d0dd0fe622b999a14a0aa1b997db79152ece7eac0691b4be10ad6f446200b51"
         }
       ],
-      "version": "0.4.2"
+      "version": "0.5.0"
     }
   },
   "schema": 1
