@@ -7,11 +7,22 @@
 # not root; it asks for sudo for the system settings.
 #
 #   curl -fsSL https://get.keepcmd.com/kiosk.sh | bash -s -- http://<display-address>:8090
+#   curl -fsSL https://get.keepcmd.com/kiosk.sh | bash -s -- --helper http://<display-address>:8090
 #
 # get.keepcmd.com/kiosk.sh is this script: scripts/release/release.sh
-# publishes it with each Keep Cmd release, next to install.sh (HK-1). It
-# installs no Keep Cmd binaries, only Chromium (from the OS's packages) and a
-# launcher, so it has nothing of the release to pin.
+# publishes it with each Keep Cmd release, next to install.sh (HK-1). Without
+# --helper it installs no Keep Cmd binaries, only Chromium (from the OS's
+# packages) and a launcher, so it has nothing of the release to pin.
+#
+# --helper also sets up the display helper (D-593, D-594,
+# docs/20261223-display-helper-design.md): `keepcmd display helper`, which
+# turns the monitor on and off over HDMI-CEC and takes a camera snapshot when
+# the Keep's rules allow. It installs v4l-utils and ffmpeg, installs keepcmd
+# with Keep Cmd's own installer (get.keepcmd.com/install.sh, which checks the
+# download against the signed release feed and has keepcmd check it again, as
+# keepcmd checks its own updates), pairs the helper with the Keep (it shows a
+# code to claim with `keepcmd display claim <code> --helper-for <screen>`),
+# and runs it as a user service, keepcmd-display-helper, that updates itself.
 #
 # The display address is shown in the Hearth app (Hosts → the computer running
 # the display). Run it again to change the address; --uninstall removes it.
@@ -35,11 +46,19 @@
 set -euo pipefail
 
 main() {
-  local url="" autologin=1 uninstall=0 arg
-  for arg in "$@"; do
+  local url="" autologin=1 uninstall=0 helper=0 keep="" arg
+  while [ $# -gt 0 ]; do
+    arg="$1"
+    shift
     case "$arg" in
       --no-autologin) autologin=0 ;;
       --uninstall) uninstall=1 ;;
+      --helper) helper=1 ;;
+      --keep)
+        [ $# -gt 0 ] || die "--keep needs the Keep's address (host:port)"
+        keep="$1"
+        shift
+        ;;
       -h|--help) usage; exit 0 ;;
       -*) die "unknown option: $arg (see --help)" ;;
       *) [ -z "$url" ] || die "one display address, please (got '$url' and '$arg')"; url="$arg" ;;
@@ -53,6 +72,12 @@ main() {
   fi
   [ -n "$url" ] || { usage >&2; exit 2; }
   url="$(normalize_url "$url")"
+  if [ -n "$keep" ]; then
+    [[ "$keep" =~ ^[A-Za-z0-9.-]+:[0-9]{1,5}$ ]] || die "'$keep' doesn't look like a Keep address (expected e.g. 192.168.1.20:8120)"
+  fi
+  if [ "$helper" = 1 ]; then
+    helper_preflight
+  fi
 
   say "Setting up this computer as a Hearth screen for $url"
   sudo -v || die "sudo is needed for the system settings"
@@ -68,19 +93,28 @@ main() {
   fi
   wifi_power_save_off
   check_reachable "$url"
+  if [ "$helper" = 1 ]; then
+    install_helper "$url" "$keep"
+  fi
   finish
 }
 
 usage() {
   cat <<'EOF'
-Usage: kiosk-install.sh <display-address> [--no-autologin]
+Usage: kiosk-install.sh <display-address> [--no-autologin] [--helper [--keep <host:port>]]
        kiosk-install.sh --uninstall
 
   <display-address>  the address the Hearth app shows for the display,
                      e.g. http://192.168.1.20:8090
   --no-autologin     leave the login settings alone
+  --helper           also set up the display helper: screen power over
+                     HDMI-CEC and camera snapshots (installs keepcmd,
+                     v4l-utils and ffmpeg, and pairs it with the Keep)
+  --keep <host:port> the Keep's address for the helper, when the display
+                     isn't served by the Keep itself
   --uninstall        stop opening the display on login and remove what this
-                     installed (the screen's pairing is kept in Chromium)
+                     installed (the screen's pairing is kept in Chromium;
+                     keepcmd and the helper's pairing are kept too)
 EOF
 }
 
@@ -94,6 +128,10 @@ LAUNCHER="$HOME/.local/bin/hearth-kiosk"
 CONF_DIR="$HOME/.config/hearth-kiosk"
 AUTOSTART="$HOME/.config/autostart/hearth-kiosk.desktop"
 WIFI_UNIT="/etc/systemd/system/hearth-kiosk-wifi-powersave.service"
+HELPER_BIN="$HOME/.local/bin/keepcmd"
+HELPER_UNIT_NAME="keepcmd-display-helper.service"
+HELPER_UNIT="$HOME/.config/systemd/user/$HELPER_UNIT_NAME"
+KEEPCMD_INSTALLER="${KEEPCMD_INSTALLER:-https://get.keepcmd.com/install.sh}"
 WIFI_HELPER="/usr/local/sbin/hearth-kiosk-wifi-powersave"
 NM_CONF="/etc/NetworkManager/conf.d/hearth-kiosk-wifi-powersave.conf"
 
@@ -257,6 +295,72 @@ EOF
   sudo systemctl enable --quiet hearth-kiosk-wifi-powersave.service
 }
 
+# helper_preflight: the helper is keepcmd, built for 64-bit ARM and x86-64.
+helper_preflight() {
+  case "$(uname -m)" in
+    aarch64|arm64|x86_64|amd64) ;;
+    *) die "the display helper needs a 64-bit system (64-bit Raspberry Pi OS); this one is $(uname -m)" ;;
+  esac
+  have systemctl || die "the display helper runs as a systemd user service, and this system has no systemctl"
+}
+
+# install_helper installs and pairs the display helper and starts its service.
+install_helper() {
+  local url="$1" keep="$2" regrouped=0
+  say "Installing the display helper's tools (v4l-utils, ffmpeg)"
+  sudo apt-get update -qq
+  sudo apt-get install -y v4l-utils ffmpeg >/dev/null || die "couldn't install v4l-utils and ffmpeg"
+
+  # Keep Cmd's own installer: it checks the download against the signed
+  # release feed, and has keepcmd check the chain again before installing it.
+  say "Installing keepcmd ($HELPER_BIN)"
+  curl -fsSL --proto '=https' --tlsv1.2 "$KEEPCMD_INSTALLER" | KEEPCMD_INSTALL_DIR="$(dirname "$HELPER_BIN")" sh >/dev/null ||
+    die "couldn't install keepcmd (see $KEEPCMD_INSTALLER)"
+
+  # The HDMI-CEC adapter and the camera belong to the video group.
+  if ! id -nG | tr ' ' '\n' | grep -qx video; then
+    say "Adding $(id -un) to the video group (the camera and HDMI-CEC)"
+    sudo usermod -aG video "$(id -un)"
+    regrouped=1
+  fi
+
+  say "Pairing the display helper with your Keep"
+  local pair=("$HELPER_BIN" display helper pair "$url")
+  [ -z "$keep" ] || pair+=(--keep "$keep")
+  "${pair[@]}" || die "the helper isn't paired; run this again when the Keep is reachable"
+
+  say "Running the display helper as a service ($HELPER_UNIT_NAME)"
+  mkdir -p "$(dirname "$HELPER_UNIT")"
+  cat >"$HELPER_UNIT" <<UNIT
+[Unit]
+Description=Keep Cmd display helper (screen power and camera snapshots)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=$HELPER_BIN display helper
+# It exits to restart after updating itself; status 3 means it isn't
+# paired (its screen was removed), so it stays down until it's paired again.
+Restart=always
+RestartSec=30
+RestartPreventExitStatus=3
+
+[Install]
+WantedBy=default.target
+UNIT
+  # Started at boot, before anyone logs in.
+  sudo loginctl enable-linger "$(id -un)" || warn "couldn't turn on lingering; the helper starts when you log in"
+  systemctl --user daemon-reload
+  if [ "$regrouped" = 1 ]; then
+    systemctl --user enable --quiet "$HELPER_UNIT_NAME"
+    note "The helper starts after the restart (the new group takes effect then)."
+  else
+    systemctl --user enable --now --quiet "$HELPER_UNIT_NAME"
+    note "The helper is running: journalctl --user -u $HELPER_UNIT_NAME"
+  fi
+  note "What it found: $HELPER_BIN display helper detect"
+}
+
 check_reachable() {
   if curl -fsS -o /dev/null --max-time 5 "$1/"; then
     note "The display at $1 answered."
@@ -285,6 +389,12 @@ do_uninstall() {
     sudo systemctl disable --quiet hearth-kiosk-wifi-powersave.service 2>/dev/null || true
     sudo rm -f "$WIFI_UNIT" "$WIFI_HELPER" "$NM_CONF"
     sudo systemctl daemon-reload
+  fi
+  if [ -f "$HELPER_UNIT" ]; then
+    systemctl --user disable --now --quiet "$HELPER_UNIT_NAME" 2>/dev/null || true
+    rm -f "$HELPER_UNIT"
+    systemctl --user daemon-reload 2>/dev/null || true
+    note "Stopped the display helper. keepcmd and its pairing (~/.keepcmd/display-helper.json) are kept; remove them to forget it."
   fi
   note "Left as they were: automatic login, screen blanking, and Chromium (with the screen's pairing)."
 }
