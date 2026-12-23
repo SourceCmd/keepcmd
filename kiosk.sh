@@ -7,49 +7,57 @@
 # not root; it asks for sudo for the system settings.
 #
 #   curl -fsSL https://get.keepcmd.com/kiosk.sh | bash -s -- http://<display-address>:8090
-#   curl -fsSL https://get.keepcmd.com/kiosk.sh | bash -s -- --helper http://<display-address>:8090
+#   curl -fsSL https://get.keepcmd.com/kiosk.sh | bash -s -- http://<display-address>:8090 --no-helper
 #
 # get.keepcmd.com/kiosk.sh is this script: scripts/release/release.sh
-# publishes it with each Keep Cmd release, next to install.sh (HK-1). Without
-# --helper it installs no Keep Cmd binaries, only Chromium (from the OS's
-# packages) and a launcher, so it has nothing of the release to pin.
+# publishes it with each Keep Cmd release, next to install.sh (HK-1).
 #
-# --helper also sets up the display helper (D-593, D-594,
-# docs/20261223-display-helper-design.md): `keepcmd display helper`, which
-# turns the monitor on and off over HDMI-CEC and takes a camera snapshot when
-# the Keep's rules allow. It installs v4l-utils and ffmpeg, installs keepcmd
-# with Keep Cmd's own installer (get.keepcmd.com/install.sh, which checks the
-# download against the signed release feed and has keepcmd check it again, as
-# keepcmd checks its own updates), pairs the helper with the Keep (it shows a
-# code to claim with `keepcmd display claim <code> --helper-for <screen>`),
-# and runs it as a user service, keepcmd-display-helper, that updates itself.
-#
-# With --helper the browser is run by the helper too (D-611..D-615,
+# The display helper is the default setup (D-617): `keepcmd display helper`
+# (D-593, D-594, docs/20261223-display-helper-design.md) turns the monitor
+# on and off over HDMI-CEC, takes a camera snapshot when the Keep's rules
+# allow, and runs the browser itself (D-611..D-615,
 # docs/20261223-helper-runs-the-kiosk.md): `keepcmd display helper kiosk`,
-# started from the desktop's autostart in place of the bash launcher. It
-# reopens the browser after a crash, restarts a page that lost the display,
-# stays closed after Alt+F4 (run `keepcmd display helper kiosk` to bring it
-# back), and lets the screen's owner restart it from the Hearth app or with
-# `keepcmd display restart <screen>`. Rerunning this with --helper on a box
-# set up before hands the browser over: it stops the old launcher, moves
-# Chromium's profile (the screen's pairing) to the helper's own folder, and
-# starts the new one, no reboot needed; the screen stays paired.
+# started from the desktop's autostart, reopens the browser after a crash,
+# restarts a page that lost the display, stays closed after Alt+F4 (run
+# `keepcmd display helper kiosk` to bring it back), and lets the screen's
+# owner restart it from the Hearth app or with `keepcmd display restart
+# <screen>`. The installer installs v4l-utils and ffmpeg, installs keepcmd
+# with Keep Cmd's own installer (get.keepcmd.com/install.sh, which checks the
+# download against the signed release feed and has keepcmd check it again,
+# as keepcmd checks its own updates), opens the screen (it shows the
+# screen's pairing code), pairs the helper with the Keep (it shows a second
+# code, to claim with `keepcmd display claim <code> --helper-for <screen>`),
+# and runs it as a user service, keepcmd-display-helper, that updates itself.
+# A rerun updates keepcmd and restarts the service, so the new version runs
+# at once. --helper, from older instructions, is accepted and changes nothing.
+#
+# --no-helper installs no Keep Cmd binaries, only Chromium (from the OS's
+# packages) and a bash launcher, ~/.local/bin/hearth-kiosk, so it has nothing
+# of the release to pin. So does a 32-bit system, which keepcmd doesn't run on.
+#
+# Rerunning this on a box set up before with the bash launcher hands the
+# browser over: it stops the old launcher, moves Chromium's profile (the
+# screen's pairing) to the helper's own folder, and starts the new one, no
+# reboot needed; the screen stays paired.
 #
 # The display address is shown in the Hearth app (Hosts → the computer running
 # the display). Run it again to change the address; --uninstall removes it.
 #
 # What it does (each step is safe to repeat):
 #   - installs Chromium if it's missing
-#   - installs ~/.local/bin/hearth-kiosk and starts it when you log in: it waits
-#     for the display to answer, opens it full-screen, and reopens it after a
-#     crash (Alt+F4 closes it and leaves you at the desktop)
+#   - starts the screen's browser when you log in, full-screen, waiting for the
+#     display to answer and reopening it after a crash (Alt+F4 closes it and
+#     leaves you at the desktop): the helper's `kiosk`, or with --no-helper
+#     the bash launcher ~/.local/bin/hearth-kiosk
+#   - with the helper: v4l-utils, ffmpeg, keepcmd, the video group (the
+#     camera and HDMI-CEC), the helper's pairing and its user service
 #   - Raspberry Pi OS: logs in to the desktop automatically and turns off screen
 #     blanking (raspi-config)
 #   - turns off Wi-Fi power saving, which makes a Pi screen stutter
 #
 # The screen pairs itself the first time it opens: it shows a code to enter in
 # the Hearth app. Its pairing lives in Chromium's profile, so it survives
-# reboots; nothing here touches that profile.
+# reboots; the only change to that profile is the handover's one move.
 #
 # The steps are wrapped in main(), called on the last line, so a download cut
 # short can't run half a script.
@@ -57,14 +65,15 @@
 set -euo pipefail
 
 main() {
-  local url="" autologin=1 uninstall=0 helper=0 keep="" arg
+  local url="" autologin=1 uninstall=0 helper=1 keep="" arg
   while [ $# -gt 0 ]; do
     arg="$1"
     shift
     case "$arg" in
       --no-autologin) autologin=0 ;;
       --uninstall) uninstall=1 ;;
-      --helper) helper=1 ;;
+      --helper) ;; # the default since D-617; kept for older instructions
+      --no-helper) helper=0 ;;
       --keep)
         [ $# -gt 0 ] || die "--keep needs the Keep's address (host:port)"
         keep="$1"
@@ -86,8 +95,14 @@ main() {
   if [ -n "$keep" ]; then
     [[ "$keep" =~ ^[A-Za-z0-9.-]+:[0-9]{1,5}$ ]] || die "'$keep' doesn't look like a Keep address (expected e.g. 192.168.1.20:8120)"
   fi
-  if [ "$helper" = 1 ]; then
-    helper_preflight
+  if [ "$helper" = 1 ] && ! helper_preflight; then
+    helper=0
+  fi
+  if [ "$helper" = 0 ] && [ -n "$keep" ]; then
+    warn "--keep is for the display helper; ignored without it"
+  fi
+  if [ "$helper" = 0 ] && [ -f "$HELPER_UNIT" ]; then
+    warn "this box has the display helper from before, and it stays; to set up only a browser, run this with --uninstall first"
   fi
 
   say "Setting up this computer as a Hearth screen for $url"
@@ -97,7 +112,7 @@ main() {
   local kiosk_by_helper=0
   if [ "$helper" = 1 ]; then
     # keepcmd first: the helper runs the browser when it can (D-611).
-    install_helper "$url" "$keep"
+    install_helper_tools
     if helper_runs_kiosk; then
       kiosk_by_helper=1
     else
@@ -118,27 +133,51 @@ main() {
   fi
   wifi_power_save_off
   check_reachable "$url"
-  if [ "$kiosk_by_helper" = 1 ]; then
-    start_kiosk
+
+  # The helper's service is restarted before the browser's supervisor
+  # starts, so a rerun runs the keepcmd just installed (the service would
+  # otherwise keep the old one running). A helper not yet paired pairs
+  # after the browser opens instead: the screen shows its own code, and
+  # the helper's code is claimed onto that screen.
+  local service=0 opened=0
+  if [ "$helper" = 1 ] && helper_paired; then
+    note "The display helper is already paired (to pair it again: $HELPER_BIN display helper pair $url)."
+    run_helper_service
+    service=1
   fi
-  finish
+  if [ "$kiosk_by_helper" = 1 ] && start_kiosk; then
+    opened=1
+  fi
+  if [ "$helper" = 1 ] && [ "$service" = 0 ]; then
+    if [ "$kiosk_by_helper" = 1 ] && [ "$opened" = 0 ]; then
+      note "The display helper pairs once the screen is up: after the restart, log in on the screen (autologin does it) and run this again."
+    elif pair_helper "$url" "$keep"; then
+      run_helper_service
+      service=1
+    else
+      warn "the display helper isn't paired; run this again when the Keep is reachable (the screen itself is set up)"
+    fi
+  fi
+  finish "$opened"
 }
 
 usage() {
   cat <<'EOF'
-Usage: kiosk-install.sh <display-address> [--no-autologin] [--helper [--keep <host:port>]]
+Usage: kiosk-install.sh <display-address> [--no-autologin] [--keep <host:port> | --no-helper]
        kiosk-install.sh --uninstall
 
   <display-address>  the address the Hearth app shows for the display,
                      e.g. http://192.168.1.20:8090
   --no-autologin     leave the login settings alone
-  --helper           also set up the display helper: screen power over
-                     HDMI-CEC, camera snapshots, and the browser itself
-                     (`keepcmd display helper kiosk`: reopened after a
-                     crash, restarted when stuck, restartable from the app).
-                     Installs keepcmd, v4l-utils and ffmpeg, and pairs it
-                     with the Keep. Rerun it on a box set up before to hand
-                     the browser over; the screen stays paired.
+  --no-helper        only a browser: skip the display helper, which is
+                     otherwise set up (screen power over HDMI-CEC, camera
+                     snapshots, and the browser itself: reopened after a
+                     crash, restarted when stuck, restartable from the
+                     app). The helper installs keepcmd, v4l-utils and
+                     ffmpeg, and pairs with the Keep. Rerun this on a box
+                     set up before to hand the browser over; the screen
+                     stays paired. (--helper, from older instructions, is
+                     the default and changes nothing.)
   --keep <host:port> the Keep's address for the helper, when the display
                      isn't served by the Keep itself
   --uninstall        stop opening the display on login and remove what this
@@ -327,18 +366,28 @@ EOF
   sudo systemctl enable --quiet hearth-kiosk-wifi-powersave.service
 }
 
-# helper_preflight: the helper is keepcmd, built for 64-bit ARM and x86-64.
+# helper_preflight: the helper is keepcmd, built for 64-bit ARM and x86-64,
+# run as a systemd user service. Without either, the screen is set up with
+# the bash launcher, as with --no-helper.
 helper_preflight() {
   case "$(uname -m)" in
     aarch64|arm64|x86_64|amd64) ;;
-    *) die "the display helper needs a 64-bit system (64-bit Raspberry Pi OS); this one is $(uname -m)" ;;
+    *)
+      warn "the display helper needs a 64-bit system (64-bit Raspberry Pi OS); this one is $(uname -m). Setting up the browser alone (--no-helper)."
+      return 1
+      ;;
   esac
-  have systemctl || die "the display helper runs as a systemd user service, and this system has no systemctl"
+  if ! have systemctl; then
+    warn "the display helper runs as a systemd user service, and this system has no systemctl. Setting up the browser alone (--no-helper)."
+    return 1
+  fi
 }
 
-# install_helper installs and pairs the display helper and starts its service.
-install_helper() {
-  local url="$1" keep="$2" regrouped=0
+HELPER_REGROUPED=0
+
+# install_helper_tools installs the helper's packages and keepcmd (or
+# updates keepcmd on a rerun), and adds the user to the video group.
+install_helper_tools() {
   say "Installing the display helper's tools (v4l-utils, ffmpeg)"
   sudo apt-get update -qq
   sudo apt-get install -y v4l-utils ffmpeg >/dev/null || die "couldn't install v4l-utils and ffmpeg"
@@ -353,23 +402,31 @@ install_helper() {
   if ! id -nG | tr ' ' '\n' | grep -qx video; then
     say "Adding $(id -un) to the video group (the camera and HDMI-CEC)"
     sudo usermod -aG video "$(id -un)"
-    regrouped=1
+    HELPER_REGROUPED=1
   fi
+}
 
-  if helper_paired; then
-    note "The display helper is already paired (to pair it again: $HELPER_BIN display helper pair $url)."
-  else
-    say "Pairing the display helper with your Keep"
-    local pair=("$HELPER_BIN" display helper pair "$url")
-    [ -z "$keep" ] || pair+=(--keep "$keep")
-    "${pair[@]}" || die "the helper isn't paired; run this again when the Keep is reachable"
-  fi
+# pair_helper pairs the helper with the Keep: it shows a code and waits
+# for someone to claim it onto the screen.
+pair_helper() {
+  local url="$1" keep="$2"
+  say "Pairing the display helper with your Keep"
+  note "First add the screen, if it isn't yet: claim the code it shows (Hearth app: Devices → Add a screen; or on the Keep, keepcmd display claim <code> --name <name>)."
+  note "Then claim the helper's code below onto that screen, on the Keep."
+  local pair=("$HELPER_BIN" display helper pair "$url")
+  [ -z "$keep" ] || pair+=(--keep "$keep")
+  "${pair[@]}"
+}
 
+# run_helper_service writes the helper's user service and (re)starts it.
+# Restart, not just start: on a rerun the service is already running the
+# keepcmd from before, and the one just installed must replace it.
+run_helper_service() {
   say "Running the display helper as a service ($HELPER_UNIT_NAME)"
   mkdir -p "$(dirname "$HELPER_UNIT")"
   cat >"$HELPER_UNIT" <<UNIT
 [Unit]
-Description=Keep Cmd display helper (screen power and camera snapshots)
+Description=Keep Cmd display helper (screen power, camera snapshots and the screen's browser)
 After=network-online.target
 Wants=network-online.target
 
@@ -387,12 +444,15 @@ UNIT
   # Started at boot, before anyone logs in.
   sudo loginctl enable-linger "$(id -un)" || warn "couldn't turn on lingering; the helper starts when you log in"
   systemctl --user daemon-reload
-  if [ "$regrouped" = 1 ]; then
-    systemctl --user enable --quiet "$HELPER_UNIT_NAME"
+  systemctl --user enable --quiet "$HELPER_UNIT_NAME"
+  if [ "$HELPER_REGROUPED" = 1 ]; then
+    # The user's service manager has the groups from before; started now,
+    # the helper couldn't reach the camera or the CEC adapter.
     note "The helper starts after the restart (the new group takes effect then)."
+  elif systemctl --user restart "$HELPER_UNIT_NAME"; then
+    note "The helper is running ($("$HELPER_BIN" version 2>/dev/null | head -n1 || true)): journalctl --user -u $HELPER_UNIT_NAME"
   else
-    systemctl --user enable --now --quiet "$HELPER_UNIT_NAME"
-    note "The helper is running: journalctl --user -u $HELPER_UNIT_NAME"
+    warn "the display helper didn't start; see journalctl --user -u $HELPER_UNIT_NAME"
   fi
   note "What it found: $HELPER_BIN display helper detect"
 }
@@ -463,6 +523,7 @@ start_kiosk() {
     note "The display helper runs the screen's browser: $HELPER_BIN display helper kiosk --status"
   else
     note "The display helper opens the browser when the desktop session starts (after the restart)."
+    return 1
   fi
 }
 
@@ -474,16 +535,21 @@ check_reachable() {
   fi
 }
 
+# finish [opened]: opened is 1 when the browser is already up.
 finish() {
   say "Done."
-  note "Restart to start the screen:  sudo reboot"
-  note "The first time, it shows a code: enter it in the Hearth app (Devices → Displays)."
+  if [ "${1:-0}" = 1 ] && [ "$HELPER_REGROUPED" = 0 ]; then
+    note "The screen is up; no restart needed (a restart checks it comes back by itself: sudo reboot)."
+  else
+    note "Restart to start the screen:  sudo reboot"
+  fi
+  note "A new screen shows a code: add it in the Hearth app (Devices → Add a screen)."
   note "To change the address, run this again with the new one. To undo: --uninstall"
 }
 
 do_uninstall() {
   say "Removing the Hearth screen setup"
-  pkill -f "$LAUNCHER" 2>/dev/null || true
+  pkill -u "$(id -u)" -f "$LAUNCHER" 2>/dev/null || true
   # The helper's kiosk supervisor (D-611); its browser stays open until the
   # next restart, and its profile (the screen's pairing) is kept.
   pkill -u "$(id -u)" -f "$HELPER_BIN display helper kiosk" 2>/dev/null || true
