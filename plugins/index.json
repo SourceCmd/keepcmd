@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2026.12.23",
+  "catalog_version": "2026.12.23.1",
   "modules": {
     "sourcecmd/directory": {
       "files": {
@@ -149,18 +149,22 @@
       "display_name": "Announce (Home Assistant)",
       "extends": "verge_labs/home_assistant",
       "files": {
-        "manifest.yaml": "be6b124cfeb7d9b4445535024c2f3cdce487f30817649d0d8510936c69809fec",
-        "module.md": "b7388624d04b32d8243a87dbea64db6afb8288aafc56a786b993f3c5c15572df"
+        "manifest.yaml": "774052f0800e89dcffd34b8e0b043fa33f4425d7033dca8f72513973b255d29a",
+        "module.md": "5337fd635442ceab15c5eb7d967a9e071c4c7092aad9a97a46b41d235a80b89f"
       },
       "manifest_schema": 7,
       "min_daemon_version": "0.1.82",
       "previous": [
         {
+          "version": "1.1.0",
+          "manifest_sha256": "be6b124cfeb7d9b4445535024c2f3cdce487f30817649d0d8510936c69809fec"
+        },
+        {
           "version": "1.0.0",
           "manifest_sha256": "7675fbc3b188c3ecc69a704d708ca100ba0cc623061e39dcba5cc2e90083babc"
         }
       ],
-      "version": "1.1.0",
+      "version": "1.2.0",
       "when_has": [
         "ha.assist_satellite"
       ]
