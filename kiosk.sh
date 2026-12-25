@@ -17,9 +17,10 @@
 # on and off over HDMI-CEC, takes a camera snapshot when the Keep's rules
 # allow, and runs the browser itself (D-611..D-615,
 # docs/20261223-helper-runs-the-kiosk.md): `keepcmd display helper kiosk`,
-# started from the desktop's autostart, reopens the browser after a crash,
-# restarts a page that lost the display, stays closed after Alt+F4 (run
-# `keepcmd display helper kiosk` to bring it back), and lets the screen's
+# started from the desktop's autostart, opens the browser at login, restarts
+# a page that lost the display, and leaves a browser that ended (Alt+F4, a
+# crash) closed until it's asked for (`keepcmd display helper kiosk` here,
+# or `keepcmd display restart` from the Keep, D-650), and lets the screen's
 # owner restart it from the Hearth app or with `keepcmd display restart
 # <screen>`. The installer installs v4l-utils and ffmpeg, installs keepcmd
 # with Keep Cmd's own installer (get.keepcmd.com/install.sh, which checks the
@@ -46,8 +47,8 @@
 # What it does (each step is safe to repeat):
 #   - installs Chromium if it's missing
 #   - starts the screen's browser when you log in, full-screen, waiting for the
-#     display to answer and reopening it after a crash (Alt+F4 closes it and
-#     leaves you at the desktop): the helper's `kiosk`, or with --no-helper
+#     display to answer (Alt+F4 closes it and leaves you at the desktop; with
+#     the helper it stays closed until asked for): the helper's `kiosk`, or with --no-helper
 #     the bash launcher ~/.local/bin/hearth-kiosk
 #   - with the helper: v4l-utils, ffmpeg, keepcmd, the video group (the
 #     camera and HDMI-CEC), the helper's pairing and its user service
