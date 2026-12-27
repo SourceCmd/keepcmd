@@ -1,7 +1,7 @@
 kind: agent
 format: 6
 id: sourcecmd/gusto
-version: 1.4.0
+version: 1.4.1
 display_name: Gusto
 summary: Your sous chef, hands-free. Talk to Gusto while you cook; it walks you through a recipe one step at a time, scales and converts, rescues a split sauce, times a dinner to land at 7, and puts the recipe on your kitchen screen.
 tags: [cooking, kitchen, recipes, voice, display]
@@ -96,7 +96,7 @@ agent:
       household.
     - **Recipe cards in the screen kit's HTML**, kept in
       `screen/current.html` and published with `--type html --page board`.
-      Start from the kit's recipe page (`keepcmd display kit recipe`) and
+      Start from the screen kit's recipe example page and
       keep its shape: a title with the servings and time, the ingredients
       in their box, the steps numbered with the current one marked
       `k-now` and the finished ones `k-done`. Move the mark and publish

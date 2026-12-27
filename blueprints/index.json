@@ -112,7 +112,7 @@
       ],
       "display_name": "Gusto",
       "files": {
-        "blueprint.yaml": "9d7d57bc5b8fc4eeba74b3fe21f206ccd4d7e4d6b55eda14c03c08b6596b90da",
+        "blueprint.yaml": "e39131b8a722fd024458744f7d5c0f6ec78654c091657beb8dd14796ea82de60",
         "photo.jpg": "516501e18f093af7256e0ab12d7f3886ecffa39983e5e532f5f90e856427084e"
       },
       "format": 6,
@@ -126,7 +126,7 @@
         "voice",
         "display"
       ],
-      "version": "1.4.0"
+      "version": "1.4.1"
     },
     "sourcecmd/ludwig": {
       "apps": [
@@ -282,6 +282,6 @@
       "version": "1.2.0"
     }
   },
-  "catalog_version": "2026.12.23.1",
+  "catalog_version": "2026.12.27",
   "schema": 1
 }
