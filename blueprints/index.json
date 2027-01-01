@@ -48,20 +48,21 @@
       ],
       "display_name": "DJ",
       "files": {
-        "blueprint.yaml": "6e48a88ac68f6801fbe2585e0b6b1222915d5e72ddb0720b87442fda7b0e04f5"
+        "blueprint.yaml": "de0adf954d17a59d0ce15b53e877a4a46e39159293fb5e9fd8e597740596c3a2"
       },
       "format": 6,
       "kind": "agent",
-      "min_keep_version": "0.1.82",
-      "summary": "The household's DJ. Say \"Yo DJ, put on something mellow in the kitchen\" and it picks the music, plays it on the speakers in that room, queues what you ask for, nudges the volume and moves the music with you, through whatever plays music in your home.",
+      "min_keep_version": "0.1.146",
+      "summary": "The household's DJ. Say \"Yo DJ, put on something mellow in the kitchen\" and it picks the music, plays it in that room, queues requests, nudges the volume, moves the music with you, and shows what's playing and what's next on the room's screen.",
       "tags": [
         "music",
         "speakers",
         "home",
         "voice",
+        "display",
         "character"
       ],
-      "version": "1.0.2"
+      "version": "1.1.0"
     },
     "sourcecmd/dolly-o": {
       "apps": [
@@ -282,6 +283,6 @@
       "version": "1.2.0"
     }
   },
-  "catalog_version": "2026.12.27",
+  "catalog_version": "2026.12.31",
   "schema": 1
 }
