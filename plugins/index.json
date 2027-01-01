@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2026.12.23.1",
+  "catalog_version": "2027.01.01",
   "modules": {
     "sourcecmd/directory": {
       "files": {
@@ -117,6 +117,18 @@
         }
       ],
       "version": "0.4.1"
+    },
+    "verge_labs/google_drive": {
+      "auth_scheme": "oauth2_user",
+      "description": "Your agents work on the Google Drive files you give them, and on the ones they make: Docs come to them as Markdown, Sheets as CSV, and go back the same way. Signs in through Keep Cmd's own Google app with a short code you approve at\u2026",
+      "display_name": "Google Drive",
+      "files": {
+        "manifest.yaml": "83099947fbe236f80cacdf416ca2bf0f789ef8c0c735ba0b3e239dc8b53b9365",
+        "module.md": "ea7d49a1487bff8d814918652284d65d280b2975d76ff284f07449429d0a21a5"
+      },
+      "manifest_schema": 8,
+      "min_daemon_version": "0.1.154",
+      "version": "1.0.0"
     },
     "verge_labs/home_assistant": {
       "description": "The connection to your Home Assistant: its address and an access token, shared by every Home Assistant add-on. On its own it can read the house's state; its add-ons (Lights, Climate, Locks, Covers, Media, Announce, Music Assistant) choose\u2026",
