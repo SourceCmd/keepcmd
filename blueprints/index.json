@@ -27,7 +27,7 @@
       ],
       "display_name": "Crug Man",
       "files": {
-        "blueprint.yaml": "d35921d21523ba472808d43c3999951a6e2ef1576990ad8f91b28f7735e7e84a"
+        "blueprint.yaml": "b25becf7bfc8c59291298f5d15c316b7eda2aab5bba8fc8d97c29d83b3b76b42"
       },
       "format": 6,
       "kind": "agent",
@@ -39,7 +39,7 @@
         "macro",
         "economics-panel"
       ],
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     "sourcecmd/dj": {
       "apps": [
@@ -71,7 +71,7 @@
       ],
       "display_name": "Dolly O",
       "files": {
-        "blueprint.yaml": "5e544b24d60cfefd2089601a785b2fd14f18addee15de83d5bd9331025598e00"
+        "blueprint.yaml": "9a984cde649c8d6d783236dc63ae7c28ddefe99b5b4414e70f0d0685774981ae"
       },
       "format": 6,
       "kind": "agent",
@@ -83,7 +83,7 @@
         "macro",
         "economics-panel"
       ],
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     "sourcecmd/flava-flave": {
       "apps": [
@@ -136,7 +136,7 @@
       ],
       "display_name": "Ludwig",
       "files": {
-        "blueprint.yaml": "d5ea927f1bf16a0cd31281c62dc27b6e1bc8172efea827ad172ca506c3fe2f39"
+        "blueprint.yaml": "7bdfa49a1554c90786d7b94058e53fc97a40d9dd41dda1aa6f4da922e0babf91"
       },
       "format": 6,
       "kind": "agent",
@@ -149,7 +149,7 @@
         "macro",
         "economics-panel"
       ],
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     "sourcecmd/nixie": {
       "apps": [
@@ -179,7 +179,7 @@
       ],
       "display_name": "Petey J",
       "files": {
-        "blueprint.yaml": "225d7ca3e0831129723acb033709ad184a4c1862b1b87e173ea89414fe7529fa"
+        "blueprint.yaml": "d83b73052d3fc5341af63f431f59e9bcdbe489c84559f9d3ef2265502dda77b2"
       },
       "format": 6,
       "kind": "agent",
@@ -192,7 +192,7 @@
         "risk",
         "economics-panel"
       ],
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     "sourcecmd/rally": {
       "apps": [
@@ -224,7 +224,7 @@
       ],
       "display_name": "Rare Earths Guy",
       "files": {
-        "blueprint.yaml": "022b96a493c4d3ea791859202694d59b77ae3dc8c66816a3928c02690bcf91eb"
+        "blueprint.yaml": "d100449b2e80b05b0f0eb367caebc7b9dda07e7f5d6f1e346abc8dbde91f9db3"
       },
       "format": 6,
       "kind": "agent",
@@ -237,16 +237,16 @@
         "research",
         "economics-panel"
       ],
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
-    "sourcecmd/schott-calder": {
+    "sourcecmd/schott-collar": {
       "apps": [
         "loop",
         "hearth"
       ],
-      "display_name": "Schott Calder",
+      "display_name": "Schott Collar",
       "files": {
-        "blueprint.yaml": "34d5f7dfec991398341bd998086bfdeac3a2870a96fce065b918cf5d3b17d4bb"
+        "blueprint.yaml": "0c7f3868e50f01bd902ddb5ff81b4315ce23922055879f96e6ca2cd2bf7480bd"
       },
       "format": 6,
       "kind": "agent",
@@ -258,7 +258,7 @@
         "scorekeeping",
         "economics-panel"
       ],
-      "version": "1.2.0"
+      "version": "1.0.0"
     },
     "sourcecmd/warn-buffet": {
       "apps": [
@@ -267,7 +267,7 @@
       ],
       "display_name": "War'n Buffet",
       "files": {
-        "blueprint.yaml": "54c4f2b77d5c4161cccc3c3f0d1ba00f5879e4c7d8405dbad6bcf348855fd9cf"
+        "blueprint.yaml": "c23bcacba3117a70f1dc664ba8a73c2742ce610e01fd5560ec5a3a583abe80ac"
       },
       "format": 6,
       "kind": "agent",
@@ -280,9 +280,9 @@
         "equities",
         "economics-panel"
       ],
-      "version": "1.2.0"
+      "version": "1.2.1"
     }
   },
-  "catalog_version": "2027.01.01",
+  "catalog_version": "2027.01.01.1",
   "schema": 1
 }
