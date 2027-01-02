@@ -1,0 +1,490 @@
+plugin_slug: verge_labs/google_drive
+namespace: verge_labs
+author: Verge Labs
+display_name: Google Drive
+description: |
+  Your agents work on the Google Drive files you give them, and on the ones
+  they make: Docs come to them as Markdown, Sheets as CSV, and go back the
+  same way. Signs in through Keep Cmd's own Google app with a short code you
+  approve at Google; the keep holds the sign-in, and your agents never see
+  it. Google only lets Keep Cmd reach files you pick in Loop (Give files…)
+  or files its agents created, never the rest of your Drive.
+version: 1.1.0
+manifest_schema: 8
+# Keep Cmd 0.1.154 is the first release that reads manifest_schema 8 (given
+# items, files in the agent's folder) and signs in to Google with its own
+# app (D-738..D-740); 0.1.155 is the first whose device runs carry files,
+# given items and diff reviews (D-744..D-748). An older Keep refuses the
+# plugin plainly and keeps the version it has.
+min_daemon_version: "0.1.155"
+auth_scheme: oauth2_user
+
+# Every request goes to Google's Drive API, uploads included.
+hosts: ["www.googleapis.com"]
+
+config_schema:
+  type: object
+  properties: {}
+
+credentials:
+  - name: user_token
+    type: oauth2_google
+    secret: true
+    # drive.file only (D-736): the files the person picks and the ones this
+    # app creates. Non-sensitive: no scope review.
+    scopes:
+      - https://www.googleapis.com/auth/drive.file
+    oauth:
+      app: keepcmd
+      flow: device
+    description: |
+      Your Google account. You approve Keep Cmd at Google with a short code;
+      it can reach only the files you give it and the files your agents make.
+
+# The connection's list: what the person picks in Google's picker, plus
+# what these verbs create (adds_item). Item arguments must be on it.
+items:
+  picker: google_drive
+  folders: true
+  describe: { verb: get_info, id: $.id, name: $.name, type: $.mimeType }
+
+x-auth: &auth
+  Authorization: "Bearer {{credentials.user_token.access_token}}"
+  Accept: "application/json"
+
+x-json: &json
+  <<: *auth
+  Content-Type: application/json
+
+x-item: &item { type: item, required: true }
+x-name: &name { type: string, required: true, max_len: 200, pattern: '^[^"\\\x00-\x1f]+$' }
+x-version: &version { type: string, required: false, max_len: 20, pattern: '^[0-9]+$' }
+x-save: &save { type: save_path, required: true }
+x-text: &text { type: file, required: true, accept: [text/plain], max_bytes: 10485760 }
+x-any: &any { type: file, required: true, max_bytes: 26214400 }
+
+x-meta-fields: &meta_fields "id,name,mimeType,version,modifiedTime,parents,webViewLink,size"
+
+verbs:
+  # ---- Reads ---------------------------------------------------------------
+
+  - name: get_info
+    label: See a file's details
+    runs_on: [keep, device]
+    description: |
+      A file's or folder's details: id, name, mimeType (a Doc is
+      application/vnd.google-apps.document, a Sheet …spreadsheet, Slides
+      …presentation, a folder …folder), version (give it to push_* as
+      if_version), modifiedTime, parents, webViewLink (the link a person
+      opens), size (not for Google's own types).
+    effect: read
+    grant_categories: [read]
+    returns: [id, name, mimeType, version, modifiedTime, parents, webViewLink, size]
+    output: json
+    args:
+      file_id: *item
+    http:
+      method: GET
+      url: "https://www.googleapis.com/drive/v3/files/{{args.file_id}}?fields=id,name,mimeType,version,modifiedTime,parents,webViewLink,size"
+      headers: *auth
+
+  - name: list
+    label: See what's in a folder
+    runs_on: [keep, device]
+    description: |
+      The files in a folder that this connection can reach (what was given
+      to you and what you made there): id, name, mimeType, version,
+      modifiedTime. Files the person put in the folder themselves aren't
+      listed until they give them to you.
+    effect: read
+    grant_categories: [read]
+    returns: [files.id, files.name, files.mimeType, files.version, files.modifiedTime, nextPageToken]
+    output: json
+    args:
+      folder_id: *item
+    steps:
+      - name: page
+        method: GET
+        url: "https://www.googleapis.com/drive/v3/files?q=%27{{args.folder_id}}%27%20in%20parents%20and%20trashed%3Dfalse&pageSize=100&fields=nextPageToken,files(id,name,mimeType,version,modifiedTime)"
+        headers: *auth
+        paginate: { token: $.nextPageToken, param: pageToken, merge: files, max_pages: 10 }
+
+  - name: pull_doc
+    label: Copy a Google Doc into your folder as Markdown
+    runs_on: [keep, device]
+    description: |
+      Writes the Doc to save_as in your folder as Markdown, and answers its
+      details; keep its version for push_doc's if_version. Headings, lists,
+      tables, links, bold and italic come through; comments and suggestions
+      don't (they stay on the Doc).
+    effect: read
+    grant_categories: [read]
+    returns: [id, name, mimeType, version, modifiedTime]
+    output: json
+    args:
+      file_id: *item
+      save_as: *save
+    steps:
+      - name: export
+        method: GET
+        url: "https://www.googleapis.com/drive/v3/files/{{args.file_id}}/export?mimeType=text/markdown"
+        headers: *auth
+        save_response_to: save_as
+      - name: info
+        method: GET
+        url: "https://www.googleapis.com/drive/v3/files/{{args.file_id}}?fields=id,name,mimeType,version,modifiedTime"
+        headers: *auth
+
+  - name: pull_sheet
+    label: Copy a Google Sheet into your folder as CSV
+    runs_on: [keep, device]
+    description: |
+      Writes the Sheet's first tab to save_as in your folder as CSV (values,
+      not formulas), and answers its details; keep its version for
+      push_sheet's if_version.
+    effect: read
+    grant_categories: [read]
+    returns: [id, name, mimeType, version, modifiedTime]
+    output: json
+    args:
+      file_id: *item
+      save_as: *save
+    steps:
+      - name: export
+        method: GET
+        url: "https://www.googleapis.com/drive/v3/files/{{args.file_id}}/export?mimeType=text/csv"
+        headers: *auth
+        save_response_to: save_as
+      - name: info
+        method: GET
+        url: "https://www.googleapis.com/drive/v3/files/{{args.file_id}}?fields=id,name,mimeType,version,modifiedTime"
+        headers: *auth
+
+  - name: pull_slides
+    label: Copy Google Slides into your folder as a PDF
+    description: |
+      Writes the presentation to save_as in your folder as a PDF, to read.
+      Slides don't go back: make a new Doc instead.
+    effect: read
+    grant_categories: [read]
+    returns: [path, size, type]
+    output: json
+    args:
+      file_id: *item
+      save_as: *save
+    steps:
+      - name: export
+        method: GET
+        url: "https://www.googleapis.com/drive/v3/files/{{args.file_id}}/export?mimeType=application/pdf"
+        headers: *auth
+        save_response_to: save_as
+
+  - name: pull_file
+    label: Copy a file into your folder
+    runs_on: [keep, device]
+    description: |
+      Writes a file that isn't a Google Doc, Sheet or Slides (a PDF, an
+      image, a Word or Excel file…) to save_as in your folder as it is, up
+      to 25 MB, and answers its details.
+    effect: read
+    grant_categories: [read]
+    returns: [id, name, mimeType, version, modifiedTime, size]
+    output: json
+    args:
+      file_id: *item
+      save_as: *save
+    steps:
+      - name: download
+        method: GET
+        url: "https://www.googleapis.com/drive/v3/files/{{args.file_id}}?alt=media"
+        headers: *auth
+        save_response_to: save_as
+      - name: info
+        method: GET
+        url: "https://www.googleapis.com/drive/v3/files/{{args.file_id}}?fields=id,name,mimeType,version,modifiedTime,size"
+        headers: *auth
+
+  # ---- Changes -------------------------------------------------------------
+
+  - name: push_doc
+    label: Save Markdown back into a Google Doc
+    runs_on: [keep, device]
+    review: { diff: from, current: pull_doc }
+    description: |
+      Replaces the Doc's content with the Markdown file from (a path in your
+      folder). Give if_version, the version pull_doc answered: if the Doc
+      changed since, this fails with conflict and changes nothing; pull it
+      again and merge. Comments stay on the Doc. Answers the new version.
+    effect: change
+    grant_categories: [write]
+    returns: [id, name, version, modifiedTime]
+    output: json
+    args:
+      file_id: *item
+      from: *text
+      if_version: *version
+    steps:
+      - name: check
+        method: GET
+        url: "https://www.googleapis.com/drive/v3/files/{{args.file_id}}?fields=version"
+        headers: *auth
+        capture:
+          version: { from: body, jsonpath: "$.version" }
+        expect: { capture: version, equals: if_version }
+      - name: upload
+        method: PATCH
+        url: "https://www.googleapis.com/upload/drive/v3/files/{{args.file_id}}?uploadType=media&fields=id,name,version,modifiedTime"
+        headers:
+          <<: *auth
+          Content-Type: text/markdown
+        body_file: "{{args.from}}"
+
+  - name: push_sheet
+    label: Save CSV back into a Google Sheet
+    runs_on: [keep, device]
+    review: { diff: from, current: pull_sheet }
+    description: |
+      Replaces the Sheet's content with the CSV file from (a path in your
+      folder): one tab, values only. Give if_version, the version
+      pull_sheet answered: if the Sheet changed since, this fails with
+      conflict and changes nothing. Answers the new version.
+    effect: change
+    grant_categories: [write]
+    returns: [id, name, version, modifiedTime]
+    output: json
+    args:
+      file_id: *item
+      from: *text
+      if_version: *version
+    steps:
+      - name: check
+        method: GET
+        url: "https://www.googleapis.com/drive/v3/files/{{args.file_id}}?fields=version"
+        headers: *auth
+        capture:
+          version: { from: body, jsonpath: "$.version" }
+        expect: { capture: version, equals: if_version }
+      - name: upload
+        method: PATCH
+        url: "https://www.googleapis.com/upload/drive/v3/files/{{args.file_id}}?uploadType=media&fields=id,name,version,modifiedTime"
+        headers:
+          <<: *auth
+          Content-Type: text/csv
+        body_file: "{{args.from}}"
+
+  - name: push_file
+    label: Replace a file's contents
+    description: |
+      Replaces a file that isn't a Google Doc or Sheet (a PDF, an image…)
+      with the file from (a path in your folder), up to 25 MB, keeping its
+      name and place. if_version as for push_doc.
+    effect: change
+    grant_categories: [write]
+    returns: [id, name, version, modifiedTime]
+    output: json
+    args:
+      file_id: *item
+      from: *any
+      if_version: *version
+    steps:
+      - name: check
+        method: GET
+        url: "https://www.googleapis.com/drive/v3/files/{{args.file_id}}?fields=version"
+        headers: *auth
+        capture:
+          version: { from: body, jsonpath: "$.version" }
+        expect: { capture: version, equals: if_version }
+      - name: upload
+        method: PATCH
+        url: "https://www.googleapis.com/upload/drive/v3/files/{{args.file_id}}?uploadType=media&fields=id,name,version,modifiedTime"
+        headers: *auth
+        body_file: "{{args.from}}"
+
+  - name: create_doc
+    label: Make a Google Doc from Markdown
+    description: |
+      Makes a new Google Doc named name in the folder folder_id, from the
+      Markdown file from (a path in your folder). It goes on this
+      connection's list, so you can pull and push it. Answers its details.
+    effect: change
+    grant_categories: [write]
+    returns: [id, name, mimeType, version, webViewLink]
+    output: json
+    args:
+      name: *name
+      folder_id: *item
+      from: *text
+    adds_item: { id: $.id, name: $.name, type: $.mimeType }
+    steps:
+      - name: make
+        method: POST
+        url: "https://www.googleapis.com/drive/v3/files?fields=id"
+        headers: *json
+        body: '{"name": "{{args.name}}", "mimeType": "application/vnd.google-apps.document", "parents": ["{{args.folder_id}}"]}'
+        capture:
+          id: { from: body, jsonpath: "$.id" }
+      - name: fill
+        method: PATCH
+        url: "https://www.googleapis.com/upload/drive/v3/files/{{steps.make.id}}?uploadType=media&fields=id,name,mimeType,version,webViewLink"
+        headers:
+          <<: *auth
+          Content-Type: text/markdown
+        body_file: "{{args.from}}"
+
+  - name: create_sheet
+    label: Make a Google Sheet from CSV
+    description: |
+      Makes a new Google Sheet named name in the folder folder_id, from the
+      CSV file from (a path in your folder). It goes on this connection's
+      list. Answers its details.
+    effect: change
+    grant_categories: [write]
+    returns: [id, name, mimeType, version, webViewLink]
+    output: json
+    args:
+      name: *name
+      folder_id: *item
+      from: *text
+    adds_item: { id: $.id, name: $.name, type: $.mimeType }
+    steps:
+      - name: make
+        method: POST
+        url: "https://www.googleapis.com/drive/v3/files?fields=id"
+        headers: *json
+        body: '{"name": "{{args.name}}", "mimeType": "application/vnd.google-apps.spreadsheet", "parents": ["{{args.folder_id}}"]}'
+        capture:
+          id: { from: body, jsonpath: "$.id" }
+      - name: fill
+        method: PATCH
+        url: "https://www.googleapis.com/upload/drive/v3/files/{{steps.make.id}}?uploadType=media&fields=id,name,mimeType,version,webViewLink"
+        headers:
+          <<: *auth
+          Content-Type: text/csv
+        body_file: "{{args.from}}"
+
+  - name: upload
+    label: Put a file in a Drive folder
+    description: |
+      Uploads the file from (a path in your folder, up to 25 MB) as it is
+      (a PDF, an image, a Word file…) into the folder folder_id, named name.
+      It goes on this connection's list. To make an editable Google Doc or
+      Sheet, use create_doc or create_sheet instead.
+    effect: change
+    grant_categories: [write]
+    returns: [id, name, mimeType, version, webViewLink]
+    output: json
+    args:
+      name: *name
+      folder_id: *item
+      from: *any
+    adds_item: { id: $.id, name: $.name, type: $.mimeType }
+    steps:
+      - name: make
+        method: POST
+        url: "https://www.googleapis.com/drive/v3/files?fields=id"
+        headers: *json
+        body: '{"name": "{{args.name}}", "parents": ["{{args.folder_id}}"]}'
+        capture:
+          id: { from: body, jsonpath: "$.id" }
+      - name: fill
+        method: PATCH
+        url: "https://www.googleapis.com/upload/drive/v3/files/{{steps.make.id}}?uploadType=media&fields=id,name,mimeType,version,webViewLink"
+        headers: *auth
+        body_file: "{{args.from}}"
+
+  - name: make_folder
+    label: Make a folder
+    description: |
+      Makes a folder named name, inside the folder parent_id, or at the top
+      of the person's Drive when parent_id is left out. It goes on this
+      connection's list; what you make in it is yours to work on.
+    effect: change
+    grant_categories: [write]
+    returns: [id, name, mimeType, webViewLink]
+    output: json
+    args:
+      name: *name
+      parent_id: { type: item, required: false }
+    adds_item: { id: $.id, name: $.name, type: $.mimeType }
+    http:
+      method: POST
+      url: "https://www.googleapis.com/drive/v3/files?fields=id,name,mimeType,webViewLink"
+      headers: *json
+      body: '{"name": "{{args.name}}", "mimeType": "application/vnd.google-apps.folder", "parents": ["{{args.parent_id || \"root\"}}"]}'
+
+  - name: rename
+    label: Rename a file or folder
+    description: Gives a file or folder the name name.
+    effect: change
+    grant_categories: [write]
+    returns: [id, name]
+    output: json
+    args:
+      file_id: *item
+      name: *name
+    http:
+      method: PATCH
+      url: "https://www.googleapis.com/drive/v3/files/{{args.file_id}}?fields=id,name"
+      headers: *json
+      body: '{"name": "{{args.name}}"}'
+
+  - name: move
+    label: Move a file into another folder
+    description: |
+      Moves a file or folder out of the folder it's in and into to_folder_id.
+    effect: change
+    grant_categories: [write]
+    returns: [id, name, parents]
+    output: json
+    args:
+      file_id: *item
+      to_folder_id: *item
+    steps:
+      - name: where
+        method: GET
+        url: "https://www.googleapis.com/drive/v3/files/{{args.file_id}}?fields=parents"
+        headers: *auth
+        capture:
+          parent: { from: body, jsonpath: "$.parents[0]" }
+      - name: move
+        method: PATCH
+        url: "https://www.googleapis.com/drive/v3/files/{{args.file_id}}?addParents={{args.to_folder_id}}&removeParents={{steps.where.parent}}&fields=id,name,parents"
+        headers: *json
+        body: '{}'
+
+  - name: share
+    label: Share a file with someone
+    description: |
+      Lets the person with the Google account email see (role reader),
+      comment on (commenter) or edit (writer) a file or folder. Google
+      emails them a link. Only share what your owner asked you to.
+    effect: send
+    grant_categories: [write]
+    returns: [id, role, emailAddress]
+    output: json
+    args:
+      file_id: *item
+      email: { type: string, required: true, max_len: 254, pattern: '^[^"\\\s@]+@[^"\\\s@]+\.[^"\\\s@]+$' }
+      role: { type: string, required: true, pattern: '^(reader|commenter|writer)$' }
+    http:
+      method: POST
+      url: "https://www.googleapis.com/drive/v3/files/{{args.file_id}}/permissions?sendNotificationEmail=true&fields=id,role,emailAddress"
+      headers: *json
+      body: '{"type": "user", "role": "{{args.role}}", "emailAddress": "{{args.email}}"}'
+
+  - name: trash
+    label: Move a file to the trash
+    description: |
+      Moves a file or folder to the person's Drive trash, where they can
+      restore it for 30 days.
+    effect: change
+    grant_categories: [write]
+    returns: [id, name, trashed]
+    output: json
+    args:
+      file_id: *item
+    http:
+      method: PATCH
+      url: "https://www.googleapis.com/drive/v3/files/{{args.file_id}}?fields=id,name,trashed"
+      headers: *json
+      body: '{"trashed": true}'
